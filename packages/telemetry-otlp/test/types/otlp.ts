@@ -4,7 +4,7 @@
  * tsc fails on the unused directive.
  */
 
-import type { AttributeValue, Exporter, Resource } from '@nxgt/telemetry';
+import type { AttributeValue, Exporter, Resource } from '@softistx/telemetry';
 import type {
 	OtlpRefusedError,
 	OtlpRejectedError,

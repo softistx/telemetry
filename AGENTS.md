@@ -4,16 +4,16 @@ Instructions for any coding agent working in `nxgt-telemetry`.
 
 ## What this repository is
 
-The `@nxgt/*` packages for observability, published to the public npm registry:
+The `@softistx/*` packages for observability, published privately to GitHub Packages (they were `@nxgt/*` on npm until 2026-11-05):
 
 | package | what it is |
 | --- | --- |
-| `@nxgt/telemetry` | the core. `createTelemetry(service, options)`, `span`, `continuing`, `createLogger`, `event`, `Sampler`, `Exporter`, and the pipeline behind them. W3C `traceparent` in and out. **No runtime dependency at all** |
-| `@nxgt/telemetry-otlp` | `otlpExporter`: OTLP/HTTP, JSON, over `fetch`, with retry, gzip and partial-success handling |
-| `@nxgt/telemetry-hono` | `telemetry()`: a Hono middleware that wraps the handler in one server span |
-| `@nxgt/telemetry-httpyz` | a `@nxgt/httpyz` middleware: one client span per call, `traceparent` injected |
-| `@nxgt/telemetry-mongo` | `mongoExporter` (signals behind a TTL index) and `instrumentMongo` (spans from the driver's command monitoring) |
-| `@nxgt/telemetry-logging` | the winston bridge, both directions, never both at once. Nothing imports winston: the format is an object with `transform`, the transport is a `node:stream` `Writable` |
+| `@softistx/telemetry` | the core. `createTelemetry(service, options)`, `span`, `continuing`, `createLogger`, `event`, `Sampler`, `Exporter`, and the pipeline behind them. W3C `traceparent` in and out. **No runtime dependency at all** |
+| `@softistx/telemetry-otlp` | `otlpExporter`: OTLP/HTTP, JSON, over `fetch`, with retry, gzip and partial-success handling |
+| `@softistx/telemetry-hono` | `telemetry()`: a Hono middleware that wraps the handler in one server span |
+| `@softistx/telemetry-httpyz` | a `@softistx/httpyz` middleware: one client span per call, `traceparent` injected |
+| `@softistx/telemetry-mongo` | `mongoExporter` (signals behind a TTL index) and `instrumentMongo` (spans from the driver's command monitoring) |
+| `@softistx/telemetry-logging` | the winston bridge, both directions, never both at once. Nothing imports winston: the format is an object with `transform`, the transport is a `node:stream` `Writable` |
 
 It was started on 2026-09-15, on the tooling of `softistx/nxgt-data`, which took
 it from `softistx/nxgt-http`: the same build, artifact check, publish script, CI
@@ -58,7 +58,7 @@ is the only place such a variable is allowed.
 
 ### 2. There is no OpenTelemetry SDK here
 
-`@nxgt/telemetry-otlp` speaks OTLP/HTTP itself: it is a JSON document and a
+`@softistx/telemetry-otlp` speaks OTLP/HTTP itself: it is a JSON document and a
 `fetch`. **No manifest in this repository may depend on `@opentelemetry/*`.**
 The SDK would bring a context implementation this library exists to not have,
 a dependency tree to hold it, and — under Bun — auto-instrumentation that
@@ -117,12 +117,12 @@ and the READMEs say so.
 ## Layering
 
 ```
-@nxgt/telemetry            (no internal dependency, no runtime dependency)
-   ├─ @nxgt/telemetry-otlp
-   ├─ @nxgt/telemetry-hono
-   ├─ @nxgt/telemetry-httpyz
-   ├─ @nxgt/telemetry-mongo
-   └─ @nxgt/telemetry-logging
+@softistx/telemetry            (no internal dependency, no runtime dependency)
+   ├─ @softistx/telemetry-otlp
+   ├─ @softistx/telemetry-hono
+   ├─ @softistx/telemetry-httpyz
+   ├─ @softistx/telemetry-mongo
+   └─ @softistx/telemetry-logging
 ```
 
 **There are no cycles and there must not be one.** An integration depends on the
@@ -137,10 +137,10 @@ table saying so.
 deliberate.** A required peer would be the stricter guarantee — one copy, and
 therefore one `AsyncLocalStorage` — but `verify:artifacts` refuses a required
 peer on a package that is on no registry, which is exactly where
-`@nxgt/telemetry` is until the first release. `workspace:^` publishes as
+`@softistx/telemetry` is until the first release. `workspace:^` publishes as
 `^0.1.0`, so a consumer on any overlapping range resolves to one copy anyway.
 The residual risk is real and worth knowing: a consumer who pins
-`@nxgt/telemetry` to a range that stops overlapping gets **two** copies, two
+`@softistx/telemetry` to a range that stops overlapping gets **two** copies, two
 storages, and `currentSpan()` answering `undefined` inside a span — with no
 error message, because nothing is wrong at the type level. Revisit this once
 the core is published: a required peer is then allowed, and it is the better
@@ -150,15 +150,15 @@ answer.
   `devDependencies` apart from `@types/bun`. [Standard
   Schema](https://standardschema.dev) is a contract of types with no runtime, so
   it is **declared in the source** (`src/logger/standard-schema.ts`), the way
-  `@nxgt/httpyz` declares it, rather than depended on. Anything that would need a
+  `@softistx/httpyz` declares it, rather than depended on. Anything that would need a
   real dependency is an integration package, not the core.
-- **An integration's host is an *optional* peer** — `hono`, `@nxgt/httpyz`,
+- **An integration's host is an *optional* peer** — `hono`, `@softistx/httpyz`,
   `mongodb`, `winston` — pinned exactly as a devDependency so the specs run
   against a known version. A **required** peer on a package a consumer did not
   ask for fails their install; `verify:artifacts` rejects a required peer that is
   on no registry at all.
 - **Another collector or another host is another package.** Do not grow
-  `@nxgt/telemetry-otlp` a second protocol.
+  `@softistx/telemetry-otlp` a second protocol.
 - Metrics are not here yet. They belong on this pipeline as a third `Signal`
   variant, and nothing in the model or in the `Exporter` contract has to change
   to admit them — which is why the discriminator is the field `type`, with the
@@ -255,7 +255,8 @@ key in `exports`.
     entry the tarball does not hold, **test code shipped** (a `__snapshots__/`
     folder, or a `.spec.*`, `.test.*` or `.fixtures.*` file; a `test/` folder is
     not matched),
-    and a scoped package without `publishConfig.access: "public"`
+    and a package whose `publishConfig` is not exactly
+    `{ registry: "https://npm.pkg.github.com", access: "restricted" }`
     (`scripts/publish.ts` runs `bun publish`, which never reads the changeset
     config's `access`).
   - `load.ts` imports every subpath in `exports` and runs every declared bin
@@ -274,14 +275,14 @@ key in `exports`.
     `test/declarations/` folder yet, so this stage has nothing to compile**; a
     builder whose type an app exports gets a case there.
 
-  `registry.ts` asks npm whether a peer exists. `changeset:publish` runs all of
+  `registry.ts` asks npm whether a peer exists (a private `@softistx` peer is on GitHub Packages, so it answers no; only an optional peer may be private). `changeset:publish` runs all of
   it, so a release cannot skip it. On the first run here every stage passed with
   no package change: the checks found no real problem.
 - **`bun pm pack` resolves `workspace:^` from `bun.lock`, not from the
   sibling's `package.json`.** After `changeset version` bumps the manifests, the
   lockfile still names the old versions until `bun install` runs — and
   `bun install --frozen-lockfile` does not notice. That is how the five
-  integrations' 0.2.0 shipped asking for `@nxgt/telemetry@^0.1.0`, which in 0.x
+  integrations' 0.2.0 shipped asking for `@softistx/telemetry@^0.1.0`, which in 0.x
   excludes 0.2.0. `changeset:version` now runs `bun install` after versioning,
   so the Version PR carries the refreshed lockfile, and `verify:artifacts` requires
   an exact sibling range, as in nxgt-data: each packed sibling range must be exactly what its `workspace:` spec produces beside the sibling's version in the workspace (`workspace:^` → `^<version>`, `workspace:~` → `~<version>`, `workspace:*` → `<version>`), and a `workspace:` left in a packed field is refused. `siblings.ts` reads each source `package.json` for the spec. It is exact rather than `Bun.semver.satisfies`: a lock stale within one minor packs `^0.19.0` beside 0.19.1, which satisfies it and lets a consumer keep 0.19.0, and `satisfies` answers `true` for `garbage!!`, `latest` and `''`. A sibling written as a plain range still has to let in the version beside it. The `overrides` resolve siblings to their tarballs, which is why the install alone could not see a stale one. `siblings.ts` and `siblings.spec.ts` are byte copies of nxgt-data's (softistx/nxgt-data#193, #194).
@@ -293,7 +294,7 @@ key in `exports`.
   `scripts/newest-peers.ts`, a byte copy of nxgt-data's (softistx/nxgt-data,
   after alxia's), rewrites every manifest that installs a peer to the newest
   end of its range (`hono` `^4.8.0`, `mongodb` `>=7.0.0 <8`, `winston`,
-  `@nxgt/httpyz`, `typescript` `^6.0.3`), and the job then deletes `bun.lock`,
+  `@softistx/httpyz`, `typescript` `^6.0.3`), and the job then deletes `bun.lock`,
   installs, builds, typechecks, tests (the mongod cache included) and verifies
   the artifacts. It is green today against hono 4.13.13 and mongodb 7.7.0. An
   upstream release can turn it red with no change here, which is its job: read
@@ -313,7 +314,7 @@ key in `exports`.
   never run. A call that must not compile carries `// @ts-expect-error`; if it
   compiles, tsc fails on the unused directive. A public function that can refuse
   an argument needs one.
-- **`@nxgt/telemetry-mongo`'s specs run against a real mongod**, started by
+- **`@softistx/telemetry-mongo`'s specs run against a real mongod**, started by
   `mongodb-memory-server-core`, version pinned in `test/server.ts` and the
   binary cached by CI in `.cache/mongodb`. Retention is a TTL index, and nothing
   fake answers how Mongo refuses to redefine an index with different options.
@@ -334,7 +335,7 @@ key in `exports`.
 
 Changesets, with independent versions. `bun changeset` describes a change.
 Merging to `develop` opens a "Version packages" PR, and merging that PR
-publishes to npm.
+publishes to GitHub Packages.
 
 - **A change under `packages/` needs a changeset.** CI runs `changeset:status`,
   except on `changeset-release/develop`.
@@ -342,18 +343,17 @@ publishes to npm.
   dependency order and skips versions already on the registry. It writes the
   `git-tag` events `changesets/action@v2` reads from `$CHANGESETS_OUTPUT`.
 - **Registry configuration lives in `bunfig.toml`, never in `.npmrc`.**
-  Installing needs no token. Publishing reads `$NPM_TOKEN`, which must be a
-  **granular** access token covering the `@nxgt` scope, not selected packages —
-  on a first release none of these names exists yet, so "only select packages"
-  issues a token covering nothing and every publish 404s in a way that reads
-  like a missing package. The only test of whether a token can publish is a
-  publish.
-- **A broken published version is deprecated, not unpublished**, from the
-  manual `Deprecate` workflow, which holds the same token:
-  `gh workflow run deprecate.yml -f versions='@nxgt/<name>@<x.y.z> …' -f message='…'`.
-  It takes exact versions only. It is the one job that uses npm, because Bun
-  has no `deprecate`; `setup-node` keeps the credential under `$RUNNER_TEMP`,
-  out of the checkout. An empty message lifts the deprecation.
+  The `@softistx` scope maps to `https://npm.pkg.github.com/` with
+  `$GITHUB_TOKEN`: a classic PAT with `read:packages` locally
+  (`export GITHUB_TOKEN=$(gh auth token)`), the org secret `PACKAGES_TOKEN` to
+  install in CI (composite actions cannot read secrets, so the job passes it in
+  as the `token` input of `.github/actions/setup`), and the release job's own
+  `GITHUB_TOKEN` (`packages: write`) to publish. There is no `NPM_TOKEN` and no
+  `npm` environment. `scripts/publish.ts` treats a 404 as "not published" and a
+  401 or 403 as an error.
+- **A broken published version is not unpublished**; publish a fixed one.
+  There is no `Deprecate` workflow any more. The old `@nxgt/telemetry*` names
+  on npm were deprecated by the owner when the packages moved.
 - **The release PR needs the repository's switch.** Settings → Actions →
   General → Workflow permissions: *Read and write*, plus *Allow GitHub Actions
   to create and approve pull requests*. The organisation setting does not
@@ -365,7 +365,7 @@ publishes to npm.
   spans have no parent.
 - **`typescript` is a peer, `^6.0.3`, in every package**, as in nxgt-core,
   nxgt-http and nxgt-data; do not raise it in one package alone.
-- **Every package is public**, like the repository. Never `private: true`.
+- **Every package is private** (GitHub Packages, `access: "restricted"`), like the repository. Never `private: true`, which would stop it publishing.
 - **Every package is MIT**, with `LICENSE` in its `files` and a copy of the root
   `LICENSE` in its directory. A new package copies it.
 
@@ -403,28 +403,28 @@ publishes to npm.
 
 ## Known state
 
-`bun run test` is **575 pass, 0 fail**: `@nxgt/telemetry` 238,
-`@nxgt/telemetry-otlp` 72, `@nxgt/telemetry-hono` 44,
-`@nxgt/telemetry-httpyz` 40, `@nxgt/telemetry-mongo` 67,
-`@nxgt/telemetry-logging` 62, scripts 52. It runs one process per package, then
+`bun run test` is **575 pass, 0 fail**: `@softistx/telemetry` 238,
+`@softistx/telemetry-otlp` 72, `@softistx/telemetry-hono` 44,
+`@softistx/telemetry-httpyz` 40, `@softistx/telemetry-mongo` 67,
+`@softistx/telemetry-logging` 62, scripts 52. It runs one process per package, then
 the scripts' specs. Treat any failure as yours.
 
-`@nxgt/telemetry-mongo`'s specs run against a **real mongod**, downloaded once by
+`@softistx/telemetry-mongo`'s specs run against a **real mongod**, downloaded once by
 `mongodb-memory-server-core` into `.cache/mongodb` and cached in CI on the hash of
 `packages/telemetry-mongo/test/server.ts`. That is deliberate: the behaviour the
 exporter is built around — Mongo answering `IndexOptionsConflict` rather than
 adopting a new `expireAfterSeconds` — is exactly what a double would have been
 written to agree with.
 
-`@nxgt/telemetry` is complete: the vocabulary, the root, the context, the
+`@softistx/telemetry` is complete: the vocabulary, the root, the context, the
 pipeline, `span`/`continuing`, the logger, and the console, JSON-lines and file
-exporters. `@nxgt/telemetry-otlp` is complete: the two documents, the transport,
-the retry policy and the three failures. `@nxgt/telemetry-hono` is
+exporters. `@softistx/telemetry-otlp` is complete: the two documents, the transport,
+the retry policy and the three failures. `@softistx/telemetry-hono` is
 complete: the server span, the `traceparent` continuation, the route rename and
-the context variables. `@nxgt/telemetry-httpyz` is complete: the client span,
-the outgoing header and the 400 rule. `@nxgt/telemetry-mongo` is complete: the
+the context variables. `@softistx/telemetry-httpyz` is complete: the client span,
+the outgoing header and the 400 rule. `@softistx/telemetry-mongo` is complete: the
 exporter, its TTL retention, and command-monitoring spans.
-`@nxgt/telemetry-logging` is complete: the format, the transport, the exporter
+`@softistx/telemetry-logging` is complete: the format, the transport, the exporter
 and the guard against wiring both halves at one logger. Every package of the
 effort is written; what is left on the `feat/telemetry` integration branch is
 the documentation slice and the end-to-end. Nothing has been published yet.

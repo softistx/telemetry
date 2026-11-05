@@ -1,4 +1,4 @@
-import type { Severity } from '@nxgt/telemetry';
+import type { Severity } from '@softistx/telemetry';
 
 /**
  * winston's npm levels, and the four this library has.

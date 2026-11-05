@@ -14,7 +14,7 @@ export interface JsonLinesExporterOptions {
  * instants are epoch milliseconds, and absent fields are absent rather than
  * null. **It does not carry the resource.** A file belongs to one service, so
  * repeating its name on every line would be noise; an exporter that writes
- * somewhere shared — `@nxgt/telemetry-mongo` — stamps it instead.
+ * somewhere shared — `@softistx/telemetry-mongo` — stamps it instead.
  */
 export function jsonLinesExporter(
 	options: JsonLinesExporterOptions = {},

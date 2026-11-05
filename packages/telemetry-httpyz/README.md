@@ -1,16 +1,16 @@
-# @nxgt/telemetry-httpyz
+# @softistx/telemetry-httpyz
 
-One client span per [`@nxgt/httpyz`](https://www.npmjs.com/package/@nxgt/httpyz)
+One client span per [`@softistx/httpyz`](https://github.com/orgs/softistx/packages/npm/package/httpyz)
 request, with the current `traceparent` on the way out — which is the half that
 makes a trace a trace.
 
 ```sh
-bun add @nxgt/telemetry @nxgt/telemetry-httpyz @nxgt/httpyz
+bun add @softistx/telemetry @softistx/telemetry-httpyz @softistx/httpyz
 ```
 
 ```ts
-import { createHttpClient } from '@nxgt/httpyz';
-import { tracing } from '@nxgt/telemetry-httpyz';
+import { createHttpClient } from '@softistx/httpyz';
+import { tracing } from '@softistx/telemetry-httpyz';
 
 const api = createHttpClient({
   baseUrl: 'https://api.example',
@@ -18,7 +18,7 @@ const api = createHttpClient({
 });
 ```
 
-That is all of it. Inside a server span — from `@nxgt/telemetry-hono`, or from
+That is all of it. Inside a server span — from `@softistx/telemetry-hono`, or from
 any `span()` — the outgoing request carries the header that lets the service on
 the other end continue the same trace, and the client span becomes a child of
 whatever is open **now**. Nothing has to be passed down to the call site.
@@ -42,7 +42,7 @@ solve here: httpyz hands over the template already.
 ## A client span fails at 400, not at 500
 
 This is where a client span and a server span disagree, and the asymmetry is the
-point. A `404` answered by a server is that server working — `@nxgt/telemetry-hono`
+point. A `404` answered by a server is that server working — `@softistx/telemetry-hono`
 records it as `ok`. The same `404` received by a caller is a call that did not do
 what it was for, and this records it as an error. Both readings are correct, and
 each belongs to the span on its own side of the wire.
@@ -93,7 +93,7 @@ into a failed call.
 - **An existing `traceparent` on the request is replaced.** The header describes
   the call being made now. A stale one — copied from an inbound request, say —
   would attach this call to a span that has already ended.
-- **`@nxgt/httpyz` is an optional peer, and only its types are used.** Nothing
+- **`@softistx/httpyz` is an optional peer, and only its types are used.** Nothing
   here imports a value from it, so this package has no runtime dependency on the
   client at all.
 - **The span ends when the `Response` is returned, not when its body is read.**

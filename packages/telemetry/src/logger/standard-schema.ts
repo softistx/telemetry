@@ -1,7 +1,7 @@
 /**
  * [Standard Schema](https://standardschema.dev), the part `event` calls. Zod 4,
  * Valibot and ArkType schemas all carry it, so this package imports none of
- * them: it reads their `~standard`. The same shape `@nxgt/httpyz` declares, and
+ * them: it reads their `~standard`. The same shape `@softistx/httpyz` declares, and
  * for the same reason.
  */
 

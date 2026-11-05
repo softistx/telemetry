@@ -5,7 +5,7 @@ import type {
 	Severity,
 	Signal,
 	SpanRecord,
-} from '@nxgt/telemetry';
+} from '@softistx/telemetry';
 import { levelOf } from '../bridge/levels';
 import { FROM_TELEMETRY } from '../bridge/origin';
 import { TelemetryTransport } from '../bridge/transport';

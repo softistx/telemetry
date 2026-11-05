@@ -8,7 +8,7 @@ import {
 	type SpanRecord,
 	type Telemetry,
 	type TraceId,
-} from '@nxgt/telemetry';
+} from '@softistx/telemetry';
 
 /** A command that has started and whose reply has not arrived yet. */
 export interface InFlight {

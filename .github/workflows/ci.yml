@@ -11,9 +11,9 @@ on:
 jobs:
   ci:
     name: CI
-    # GitHub-hosted: this repository is public, so the minutes are free and
-    # unlimited.
-    runs-on: ubuntu-latest
+    # The runner comes from the org variable CI_RUNNER_LIBS, JSON: a string or a
+    # label array; ubuntu-latest when unset.
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -22,6 +22,8 @@ jobs:
           fetch-depth: 0
       - name: Setup
         uses: ./.github/actions/setup
+        with:
+          token: ${{ secrets.PACKAGES_TOKEN }}
       # The Biome bun.lock resolved, as `bun run check` runs it locally: one
       # version, the one biome.json's $schema names, and never `latest`.
       - name: Lint code
@@ -36,7 +38,7 @@ jobs:
         run: bun run build
       - name: Type checking
         run: bun run typecheck
-      # @nxgt/telemetry-mongo's specs start a real mongod: retention is a TTL
+      # @softistx/telemetry-mongo's specs start a real mongod: retention is a TTL
       # index, and nothing fake answers how Mongo refuses to redefine one.
       # mongodb-memory-server downloads the binary on the first start; the
       # version is pinned in the file this key hashes.
@@ -52,6 +54,8 @@ jobs:
       # a consumer does and imports every declared subpath.
       - name: Verify the built artifacts load
         run: bun run verify:artifacts
+        env:
+          GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
       # A change to a package without a changeset is a change that never
       # reaches a consumer: the release workflow has nothing to version.
       #
@@ -73,18 +77,22 @@ jobs:
     # so an upstream release can turn it red with no change here: read it, do
     # not make it a required check.
     name: Newest peers
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
     timeout-minutes: 15
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
       - name: Setup
         uses: ./.github/actions/setup
+        with:
+          token: ${{ secrets.PACKAGES_TOKEN }}
       # Rewrites the manifests in this checkout only, then installs what they
       # now name. The lockfile goes: its versions satisfy the rewritten
       # ranges, so an install that kept it would test the oldest end again.
       - name: Use the newest peers
         run: bun scripts/newest-peers.ts && rm bun.lock && bun install
+        env:
+          GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
       - name: Build packages
         run: bun run build
       - name: Type checking
@@ -99,3 +107,5 @@ jobs:
         run: bun run test
       - name: Verify the built artifacts load
         run: bun run verify:artifacts
+        env:
+          GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}

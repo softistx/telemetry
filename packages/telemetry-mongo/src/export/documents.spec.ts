@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { LogRecord, Resource, SpanRecord } from '@nxgt/telemetry';
+import type { LogRecord, Resource, SpanRecord } from '@softistx/telemetry';
 import { documentOf } from './documents';
 
 const RESOURCE: Resource = {
@@ -116,7 +116,7 @@ describe('documentOf', () => {
 	});
 
 	/**
-	 * `@nxgt/telemetry-otlp` puts them on every export, and a service that
+	 * `@softistx/telemetry-otlp` puts them on every export, and a service that
 	 * swaps one exporter for the other must not lose `deployment.region` with
 	 * no error and no note.
 	 */

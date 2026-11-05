@@ -4,7 +4,7 @@
  * tsc fails on the unused directive.
  */
 
-import type { Exporter, Telemetry } from '@nxgt/telemetry';
+import type { Exporter, Telemetry } from '@softistx/telemetry';
 import winston from 'winston';
 import type { LogInfo, TelemetryFormat } from '../../src/bridge/format';
 import { telemetryFormat } from '../../src/bridge/format';

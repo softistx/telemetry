@@ -1,7 +1,7 @@
 {
-	"name": "@nxgt/telemetry-hono",
+	"name": "@softistx/telemetry-hono",
 	"version": "0.2.1",
-	"description": "A Hono middleware for @nxgt/telemetry: one server span per request, W3C traceparent continuation, and the route as the span name",
+	"description": "A Hono middleware for @softistx/telemetry: one server span per request, W3C traceparent continuation, and the route as the span name",
 	"license": "MIT",
 	"type": "module",
 	"main": "./dist/index.js",
@@ -36,8 +36,8 @@
 		"directory": "packages/telemetry-hono"
 	},
 	"publishConfig": {
-		"registry": "https://registry.npmjs.org",
-		"access": "public"
+		"registry": "https://npm.pkg.github.com",
+		"access": "restricted"
 	},
 	"scripts": {
 		"build": "bun run ../../build.ts",
@@ -50,7 +50,7 @@
 		]
 	},
 	"dependencies": {
-		"@nxgt/telemetry": "workspace:^"
+		"@softistx/telemetry": "workspace:^"
 	},
 	"devDependencies": {
 		"@types/bun": "^1.4.2",

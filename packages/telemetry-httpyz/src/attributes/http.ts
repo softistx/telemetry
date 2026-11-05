@@ -1,4 +1,4 @@
-import type { Attributes } from '@nxgt/telemetry';
+import type { Attributes } from '@softistx/telemetry';
 
 /**
  * The semantic conventions a **client** span carries.

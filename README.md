@@ -4,14 +4,14 @@ Logs and traces for a TypeScript service, without an OpenTelemetry SDK.
 
 | Package | | |
 | --- | --- | --- |
-| [`@nxgt/telemetry`](packages/telemetry) | the core: `createTelemetry`, `span`, `continuing`, a logger whose events are declared rather than stringified, W3C `traceparent` propagation over `AsyncLocalStorage`, sampling decided once by the root, and a pipeline that never blocks the caller. No runtime dependency | [npm](https://www.npmjs.com/package/@nxgt/telemetry) |
-| [`@nxgt/telemetry-otlp`](packages/telemetry-otlp) | an OTLP/HTTP exporter, JSON over `fetch`, with retry and gzip. Any collector that speaks OTLP takes it | [npm](https://www.npmjs.com/package/@nxgt/telemetry-otlp) |
-| [`@nxgt/telemetry-hono`](packages/telemetry-hono) | a Hono middleware: one span per request, wrapping the handler, `traceparent` in and out, `http.route` after routing | [npm](https://www.npmjs.com/package/@nxgt/telemetry-hono) |
-| [`@nxgt/telemetry-httpyz`](packages/telemetry-httpyz) | the other half: a client span per outgoing call, with the current `traceparent` injected | [npm](https://www.npmjs.com/package/@nxgt/telemetry-httpyz) |
-| [`@nxgt/telemetry-mongo`](packages/telemetry-mongo) | signals stored in MongoDB behind a TTL index, and command-level spans from the driver's own monitoring | [npm](https://www.npmjs.com/package/@nxgt/telemetry-mongo) |
-| [`@nxgt/telemetry-logging`](packages/telemetry-logging) | the winston bridge, in both directions: existing log lines gain `traceId`, or telemetry is written through a winston you already have | [npm](https://www.npmjs.com/package/@nxgt/telemetry-logging) |
+| [`@softistx/telemetry`](packages/telemetry) | the core: `createTelemetry`, `span`, `continuing`, a logger whose events are declared rather than stringified, W3C `traceparent` propagation over `AsyncLocalStorage`, sampling decided once by the root, and a pipeline that never blocks the caller. No runtime dependency | [GitHub Packages](https://github.com/orgs/softistx/packages/npm/package/telemetry) |
+| [`@softistx/telemetry-otlp`](packages/telemetry-otlp) | an OTLP/HTTP exporter, JSON over `fetch`, with retry and gzip. Any collector that speaks OTLP takes it | [GitHub Packages](https://github.com/orgs/softistx/packages/npm/package/telemetry-otlp) |
+| [`@softistx/telemetry-hono`](packages/telemetry-hono) | a Hono middleware: one span per request, wrapping the handler, `traceparent` in and out, `http.route` after routing | [GitHub Packages](https://github.com/orgs/softistx/packages/npm/package/telemetry-hono) |
+| [`@softistx/telemetry-httpyz`](packages/telemetry-httpyz) | the other half: a client span per outgoing call, with the current `traceparent` injected | [GitHub Packages](https://github.com/orgs/softistx/packages/npm/package/telemetry-httpyz) |
+| [`@softistx/telemetry-mongo`](packages/telemetry-mongo) | signals stored in MongoDB behind a TTL index, and command-level spans from the driver's own monitoring | [GitHub Packages](https://github.com/orgs/softistx/packages/npm/package/telemetry-mongo) |
+| [`@softistx/telemetry-logging`](packages/telemetry-logging) | the winston bridge, in both directions: existing log lines gain `traceId`, or telemetry is written through a winston you already have | [GitHub Packages](https://github.com/orgs/softistx/packages/npm/package/telemetry-logging) |
 
-Each package's README, its npm page, shows how to use it, then documents every
+Each package's README shows how to use it, then documents every
 function, class and type it exports in its **API** section.
 
 New to tracing, or to this library's words for it? The
@@ -20,24 +20,34 @@ defines each one — telemetry, resource, signal, trace, span, span context,
 propagation, context, attributes and their inheritance, severity, declared
 events, sampling, exporters, the pipeline — with a short example for each.
 
+## Installing
+
+The packages are private, on GitHub Packages. Map the scope in `bunfig.toml`
+and export a token with `read:packages`:
+
+```toml
+[install.scopes]
+"@softistx" = { url = "https://npm.pkg.github.com/", token = "$GITHUB_TOKEN" }
+```
+
 ## Usage
 
 A Hono service that exports to an OpenTelemetry collector, calls another
 service, reads MongoDB and keeps its existing winston logger:
 
 ```sh
-bun add @nxgt/telemetry @nxgt/telemetry-otlp @nxgt/telemetry-hono \
-  @nxgt/telemetry-httpyz @nxgt/telemetry-mongo @nxgt/telemetry-logging
+bun add @softistx/telemetry @softistx/telemetry-otlp @softistx/telemetry-hono \
+  @softistx/telemetry-httpyz @softistx/telemetry-mongo @softistx/telemetry-logging
 ```
 
 ```ts
-import { createHttpClient } from '@nxgt/httpyz';
-import { createLogger } from '@nxgt/telemetry';
-import { telemetry } from '@nxgt/telemetry-hono';
-import { tracing } from '@nxgt/telemetry-httpyz';
-import { telemetryFormat } from '@nxgt/telemetry-logging';
-import { instrumentMongo } from '@nxgt/telemetry-mongo';
-import { otlpExporter } from '@nxgt/telemetry-otlp';
+import { createHttpClient } from '@softistx/httpyz';
+import { createLogger } from '@softistx/telemetry';
+import { telemetry } from '@softistx/telemetry-hono';
+import { tracing } from '@softistx/telemetry-httpyz';
+import { telemetryFormat } from '@softistx/telemetry-logging';
+import { instrumentMongo } from '@softistx/telemetry-mongo';
+import { otlpExporter } from '@softistx/telemetry-otlp';
 import { Hono } from 'hono';
 import { MongoClient } from 'mongodb';
 import winston from 'winston';
@@ -95,7 +105,7 @@ step-by-step walk from `createTelemetry` to `close`, with a recipe for tests.
 ## How they fit
 
 ```
-                    @nxgt/telemetry
+                    @softistx/telemetry
                           │
    ┌──────────┬───────────┼───────────┬──────────────┐
    │          │           │           │              │
@@ -104,8 +114,8 @@ step-by-step walk from `createTelemetry` to `close`, with a recipe for tests.
             spans       spans     driver spans     bridge
 ```
 
-`@nxgt/telemetry` depends on nothing. Every integration depends on the core by
-`workspace:^` and on its own host — `hono`, `@nxgt/httpyz`, `mongodb`,
+`@softistx/telemetry` depends on nothing. Every integration depends on the core by
+`workspace:^` and on its own host — `hono`, `@softistx/httpyz`, `mongodb`,
 `winston` — as an **optional** peer, so installing one never drags in a library
 you do not use.
 

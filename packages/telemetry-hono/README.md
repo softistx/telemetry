@@ -1,17 +1,17 @@
-# @nxgt/telemetry-hono
+# @softistx/telemetry-hono
 
 One server span per Hono request, around the whole handler — with the inbound
 `traceparent` continued, the route as the span name, and everything the handler
 logs carrying the request's trace id.
 
 ```sh
-bun add @nxgt/telemetry @nxgt/telemetry-hono hono
+bun add @softistx/telemetry @softistx/telemetry-hono hono
 ```
 
 ```ts
 import { Hono } from 'hono';
-import { telemetry } from '@nxgt/telemetry-hono';
-import { otlpExporter } from '@nxgt/telemetry-otlp';
+import { telemetry } from '@softistx/telemetry-hono';
+import { otlpExporter } from '@softistx/telemetry-otlp';
 
 const tracing = telemetry({
   service: 'checkout',

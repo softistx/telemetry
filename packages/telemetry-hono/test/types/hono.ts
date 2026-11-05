@@ -8,7 +8,7 @@ import {
 	createTelemetry,
 	type SpanScope,
 	type Telemetry,
-} from '@nxgt/telemetry';
+} from '@softistx/telemetry';
 import { Hono } from 'hono';
 import type { TelemetryMiddleware } from '../../src/middleware/telemetry';
 import { telemetry } from '../../src/middleware/telemetry';

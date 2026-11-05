@@ -1,4 +1,4 @@
-import { type Attributes, attributesOf } from '@nxgt/telemetry';
+import { type Attributes, attributesOf } from '@softistx/telemetry';
 import type { CommandStartedEvent } from 'mongodb';
 
 export const DB_SYSTEM = 'db.system.name';
@@ -60,7 +60,7 @@ export function commandName(event: CommandStartedEvent): string {
  *
  * The driver reports `host:port`, and `[::1]:27017` for an IPv6 literal — the
  * brackets are kept, which is what `new URL(…).hostname` gives on the HTTP side
- * too, so a client span from here and one from `@nxgt/telemetry-httpyz` agree
+ * too, so a client span from here and one from `@softistx/telemetry-httpyz` agree
  * about `server.address`. Anything else — a unix socket path, a bare `::1` — is
  * the whole address and no port, which is a looser answer than the two shapes
  * above but never a wrong host.

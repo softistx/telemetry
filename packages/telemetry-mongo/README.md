@@ -1,12 +1,12 @@
-# @nxgt/telemetry-mongo
+# @softistx/telemetry-mongo
 
-MongoDB for [`@nxgt/telemetry`](https://www.npmjs.com/package/@nxgt/telemetry),
+MongoDB for [`@softistx/telemetry`](https://github.com/orgs/softistx/packages/npm/package/telemetry),
 two ways round: an **exporter** that stores signals in a collection, and an
 **instrumentation** that turns every command the driver sends into a client
 span.
 
 ```sh
-bun add @nxgt/telemetry @nxgt/telemetry-mongo mongodb
+bun add @softistx/telemetry @softistx/telemetry-mongo mongodb
 ```
 
 The two are independent. Take the exporter if you already run Mongo and do not
@@ -15,8 +15,8 @@ want a collector; take the instrumentation whatever you export to.
 ## The exporter
 
 ```ts
-import { createTelemetry } from '@nxgt/telemetry';
-import { mongoExporter } from '@nxgt/telemetry-mongo';
+import { createTelemetry } from '@softistx/telemetry';
+import { mongoExporter } from '@softistx/telemetry-mongo';
 
 createTelemetry('checkout', {
   exporters: [mongoExporter({ db })],
@@ -74,7 +74,7 @@ connections your application's queries need.
 
 ```ts
 import { MongoClient } from 'mongodb';
-import { instrumentMongo } from '@nxgt/telemetry-mongo';
+import { instrumentMongo } from '@softistx/telemetry-mongo';
 
 const client = new MongoClient(uri, { monitorCommands: true });
 const stop = instrumentMongo(client);

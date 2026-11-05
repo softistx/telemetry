@@ -1,4 +1,4 @@
-import type { Exporter, Resource, Signal } from '@nxgt/telemetry';
+import type { Exporter, Resource, Signal } from '@softistx/telemetry';
 import type { Db, MongoClient } from 'mongodb';
 import { documentOf } from './documents';
 

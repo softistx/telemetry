@@ -4,7 +4,12 @@
  * tsc fails on the unused directive.
  */
 
-import type { Exporter, Resource, Signal, Telemetry } from '@nxgt/telemetry';
+import type {
+	Exporter,
+	Resource,
+	Signal,
+	Telemetry,
+} from '@softistx/telemetry';
 import type { CommandStartedEvent, Db, MongoClient } from 'mongodb';
 import {
 	collectionOf,

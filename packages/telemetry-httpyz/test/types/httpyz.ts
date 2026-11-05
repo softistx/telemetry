@@ -4,7 +4,7 @@
  * tsc fails on the unused directive.
  */
 
-import { createHttpClient, type Middleware } from '@nxgt/httpyz';
+import { createHttpClient, type Middleware } from '@softistx/httpyz';
 import type { TracingOptions } from '../../src/middleware/tracing';
 import { tracing } from '../../src/middleware/tracing';
 

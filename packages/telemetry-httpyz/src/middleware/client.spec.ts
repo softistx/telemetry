@@ -1,5 +1,5 @@
 /**
- * The middleware inside a real `@nxgt/httpyz` client, against a real server.
+ * The middleware inside a real `@softistx/httpyz` client, against a real server.
  *
  * `tracing.spec.ts` decides what the middleware does with a `next` it was
  * handed. This decides that it composes with the client that will actually call
@@ -14,7 +14,7 @@ import {
 	expect,
 	test,
 } from 'bun:test';
-import { createHttpClient } from '@nxgt/httpyz';
+import { createHttpClient } from '@softistx/httpyz';
 import {
 	createTelemetry,
 	type Exporter,
@@ -24,7 +24,7 @@ import {
 	type SpanRecord,
 	span,
 	withTelemetry,
-} from '@nxgt/telemetry';
+} from '@softistx/telemetry';
 import { TRACEPARENT, tracing } from './tracing';
 
 let collected: Signal[] = [];
@@ -126,7 +126,7 @@ describe('inside a real client', () => {
 	});
 
 	/**
-	 * `retry` and `auth` sit **outside** the middlewares in `@nxgt/httpyz`, so a
+	 * `retry` and `auth` sit **outside** the middlewares in `@softistx/httpyz`, so a
 	 * retried call re-enters the chain and opens a fresh span. Three attempts
 	 * are three spans under one parent, which is what a trace should show — and
 	 * a middleware cannot see that it is the second one.
