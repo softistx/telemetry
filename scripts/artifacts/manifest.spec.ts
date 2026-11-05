@@ -71,18 +71,33 @@ describe('manifestShapeProblems', () => {
 });
 
 describe('accessProblems', () => {
-	test('accepts a scoped package published as public', () => {
+	test('accepts a package published restricted to GitHub Packages', () => {
 		expect(
 			accessProblems({
-				name: '@nxgt/mongo',
-				publishConfig: { access: 'public' },
+				name: '@softistx/telemetry',
+				publishConfig: {
+					registry: 'https://npm.pkg.github.com',
+					access: 'restricted',
+				},
 			}),
 		).toEqual([]);
 	});
 
-	test('refuses a scoped package with no publishConfig', () => {
-		expect(accessProblems({ name: '@nxgt/mongo' })).toEqual([
-			'@nxgt/mongo: publishConfig.access is not "public"; bun publish would publish this scoped package as restricted',
+	test('refuses a package with no publishConfig', () => {
+		expect(accessProblems({ name: '@softistx/telemetry' })).toEqual([
+			'@softistx/telemetry: publishConfig must be { registry: "https://npm.pkg.github.com", access: "restricted" }; these packages are private',
 		]);
+	});
+
+	test('refuses a package left on npm as public', () => {
+		expect(
+			accessProblems({
+				name: '@softistx/telemetry',
+				publishConfig: {
+					registry: 'https://registry.npmjs.org',
+					access: 'public',
+				},
+			}),
+		).toHaveLength(1);
 	});
 });

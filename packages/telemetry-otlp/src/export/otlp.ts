@@ -1,4 +1,4 @@
-import type { Exporter, Resource, Signal } from '@nxgt/telemetry';
+import type { Exporter, Resource, Signal } from '@softistx/telemetry';
 import { logsRequest, tracesRequest } from '../wire/convert';
 import {
 	DEFAULT_ATTEMPTS,

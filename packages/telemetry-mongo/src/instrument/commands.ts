@@ -1,4 +1,8 @@
-import { currentSpan, resolveTelemetry, type Telemetry } from '@nxgt/telemetry';
+import {
+	currentSpan,
+	resolveTelemetry,
+	type Telemetry,
+} from '@softistx/telemetry';
 import type {
 	CommandFailedEvent,
 	CommandStartedEvent,

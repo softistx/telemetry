@@ -6,7 +6,7 @@ import {
 	expect,
 	test,
 } from 'bun:test';
-import type { LogRecord, Resource, Signal } from '@nxgt/telemetry';
+import type { LogRecord, Resource, Signal } from '@softistx/telemetry';
 import { MongoClient } from 'mongodb';
 import { startMongo, type TestServer } from '../../test/server';
 import {

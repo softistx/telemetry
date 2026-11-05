@@ -6,7 +6,7 @@ import {
 	type Resource,
 	span,
 	withTelemetry,
-} from '@nxgt/telemetry';
+} from '@softistx/telemetry';
 import winston from 'winston';
 import { telemetryTransport } from '../bridge/transport';
 import { winstonExporter } from './winston';

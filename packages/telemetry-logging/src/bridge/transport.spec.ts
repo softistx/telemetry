@@ -10,7 +10,7 @@ import {
 	type Telemetry,
 	withAttributes,
 	withTelemetry,
-} from '@nxgt/telemetry';
+} from '@softistx/telemetry';
 import winston from 'winston';
 import TransportStream from 'winston-transport';
 import { type LogInfo, telemetryFormat } from './format';
@@ -292,7 +292,7 @@ describe('when something goes wrong', () => {
 
 describe('what a line is about', () => {
 	/**
-	 * `@nxgt/telemetry-otlp` turns a record's `error` into `exception.type`,
+	 * `@softistx/telemetry-otlp` turns a record's `error` into `exception.type`,
 	 * `exception.message` and `exception.stacktrace` — the fields an exception
 	 * dashboard queries on. Left as text on an attribute, a winston error line
 	 * has none of them.

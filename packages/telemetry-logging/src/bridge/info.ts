@@ -3,7 +3,7 @@ import {
 	attributesOf,
 	type ErrorInfo,
 	errorInfo,
-} from '@nxgt/telemetry';
+} from '@softistx/telemetry';
 import type { LogInfo } from './format';
 
 /**

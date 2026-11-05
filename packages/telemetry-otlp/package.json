@@ -1,7 +1,7 @@
 {
-	"name": "@nxgt/telemetry-otlp",
+	"name": "@softistx/telemetry-otlp",
 	"version": "0.2.2",
-	"description": "An OTLP/HTTP JSON exporter for @nxgt/telemetry: logs and traces to any OpenTelemetry collector, over fetch, with no OpenTelemetry SDK",
+	"description": "An OTLP/HTTP JSON exporter for @softistx/telemetry: logs and traces to any OpenTelemetry collector, over fetch, with no OpenTelemetry SDK",
 	"license": "MIT",
 	"type": "module",
 	"main": "./dist/index.js",
@@ -36,8 +36,8 @@
 		"directory": "packages/telemetry-otlp"
 	},
 	"publishConfig": {
-		"registry": "https://registry.npmjs.org",
-		"access": "public"
+		"registry": "https://npm.pkg.github.com",
+		"access": "restricted"
 	},
 	"scripts": {
 		"build": "bun run ../../build.ts",
@@ -50,7 +50,7 @@
 		]
 	},
 	"dependencies": {
-		"@nxgt/telemetry": "workspace:^"
+		"@softistx/telemetry": "workspace:^"
 	},
 	"devDependencies": {
 		"@types/bun": "^1.4.2"

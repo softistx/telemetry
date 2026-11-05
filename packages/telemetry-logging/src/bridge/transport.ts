@@ -8,7 +8,7 @@ import {
 	resolveTelemetry,
 	type Severity,
 	type Telemetry,
-} from '@nxgt/telemetry';
+} from '@softistx/telemetry';
 import type { LogInfo } from './format';
 import { failureOf, LEVEL, message, rest } from './info';
 import { severityOf } from './levels';

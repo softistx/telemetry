@@ -1,5 +1,5 @@
 {
-	"name": "@nxgt/telemetry",
+	"name": "@softistx/telemetry",
 	"version": "0.2.2",
 	"description": "Logs and traces for a TypeScript service, with no OpenTelemetry SDK: spans over AsyncLocalStorage, W3C traceparent propagation, declared events, and a pipeline that never blocks the caller",
 	"license": "MIT",
@@ -36,8 +36,8 @@
 		"directory": "packages/telemetry"
 	},
 	"publishConfig": {
-		"registry": "https://registry.npmjs.org",
-		"access": "public"
+		"registry": "https://npm.pkg.github.com",
+		"access": "restricted"
 	},
 	"scripts": {
 		"build": "bun run ../../build.ts",

@@ -1,4 +1,4 @@
-import type { SpanScope, Telemetry } from '@nxgt/telemetry';
+import type { SpanScope, Telemetry } from '@softistx/telemetry';
 
 /**
  * What the middleware puts on the request context.
@@ -8,7 +8,7 @@ import type { SpanScope, Telemetry } from '@nxgt/telemetry';
  * package — which is the whole point of putting it there.
  *
  * It is declared here and re-exported from the entry point, so importing
- * anything from `@nxgt/telemetry-hono` is what turns it on.
+ * anything from `@softistx/telemetry-hono` is what turns it on.
  */
 declare module 'hono' {
 	interface ContextVariableMap {

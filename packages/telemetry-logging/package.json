@@ -1,7 +1,7 @@
 {
-	"name": "@nxgt/telemetry-logging",
+	"name": "@softistx/telemetry-logging",
 	"version": "0.2.2",
-	"description": "The winston bridge for @nxgt/telemetry: trace ids on every line, winston lines into the pipeline, and telemetry signals into a winston already in place",
+	"description": "The winston bridge for @softistx/telemetry: trace ids on every line, winston lines into the pipeline, and telemetry signals into a winston already in place",
 	"license": "MIT",
 	"type": "module",
 	"main": "./dist/index.js",
@@ -35,8 +35,8 @@
 		"directory": "packages/telemetry-logging"
 	},
 	"publishConfig": {
-		"registry": "https://registry.npmjs.org",
-		"access": "public"
+		"registry": "https://npm.pkg.github.com",
+		"access": "restricted"
 	},
 	"scripts": {
 		"build": "bun run ../../build.ts",
@@ -49,7 +49,7 @@
 		]
 	},
 	"dependencies": {
-		"@nxgt/telemetry": "workspace:^"
+		"@softistx/telemetry": "workspace:^"
 	},
 	"devDependencies": {
 		"@types/bun": "^1.4.2",

@@ -5,7 +5,7 @@ import {
 	span,
 	withAttributes,
 	withTelemetry,
-} from '@nxgt/telemetry';
+} from '@softistx/telemetry';
 import winston from 'winston';
 import { telemetryFormat } from './format';
 

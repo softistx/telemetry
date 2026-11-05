@@ -1,7 +1,7 @@
 {
-	"name": "@nxgt/telemetry-mongo",
+	"name": "@softistx/telemetry-mongo",
 	"version": "0.2.1",
-	"description": "MongoDB for @nxgt/telemetry: an exporter that writes signals to a capped-by-TTL collection, and client spans from the driver's command monitoring",
+	"description": "MongoDB for @softistx/telemetry: an exporter that writes signals to a capped-by-TTL collection, and client spans from the driver's command monitoring",
 	"license": "MIT",
 	"type": "module",
 	"main": "./dist/index.js",
@@ -36,8 +36,8 @@
 		"directory": "packages/telemetry-mongo"
 	},
 	"publishConfig": {
-		"registry": "https://registry.npmjs.org",
-		"access": "public"
+		"registry": "https://npm.pkg.github.com",
+		"access": "restricted"
 	},
 	"scripts": {
 		"build": "bun run ../../build.ts",
@@ -50,7 +50,7 @@
 		]
 	},
 	"dependencies": {
-		"@nxgt/telemetry": "workspace:^"
+		"@softistx/telemetry": "workspace:^"
 	},
 	"devDependencies": {
 		"@types/bun": "^1.4.2",

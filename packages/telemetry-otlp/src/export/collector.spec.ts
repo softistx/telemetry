@@ -15,7 +15,7 @@ import {
 	type Resource,
 	span,
 	withTelemetry,
-} from '@nxgt/telemetry';
+} from '@softistx/telemetry';
 import type {
 	ExportLogsServiceRequest,
 	ExportTraceServiceRequest,

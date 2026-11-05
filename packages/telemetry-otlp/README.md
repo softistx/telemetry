@@ -1,16 +1,16 @@
-# @nxgt/telemetry-otlp
+# @softistx/telemetry-otlp
 
-Logs and traces from [`@nxgt/telemetry`](https://www.npmjs.com/package/@nxgt/telemetry)
+Logs and traces from [`@softistx/telemetry`](https://github.com/orgs/softistx/packages/npm/package/telemetry)
 to any OpenTelemetry collector, as OTLP/HTTP JSON — over `fetch`, with no
 OpenTelemetry SDK.
 
 ```sh
-bun add @nxgt/telemetry @nxgt/telemetry-otlp
+bun add @softistx/telemetry @softistx/telemetry-otlp
 ```
 
 ```ts
-import { createTelemetry } from '@nxgt/telemetry';
-import { otlpExporter } from '@nxgt/telemetry-otlp';
+import { createTelemetry } from '@softistx/telemetry';
+import { otlpExporter } from '@softistx/telemetry-otlp';
 
 createTelemetry('checkout', {
   version: '1.4.0',

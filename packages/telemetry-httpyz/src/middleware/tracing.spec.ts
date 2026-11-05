@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
-import type { CallContext } from '@nxgt/httpyz';
+import type { CallContext } from '@softistx/httpyz';
 import {
 	createLogger,
 	createTelemetry,
@@ -10,7 +10,7 @@ import {
 	type SpanRecord,
 	span,
 	withTelemetry,
-} from '@nxgt/telemetry';
+} from '@softistx/telemetry';
 import { TRACEPARENT, tracing, UNNAMED } from './tracing';
 
 let collected: Signal[] = [];
@@ -78,7 +78,7 @@ describe('the span it opens', () => {
 	});
 
 	/**
-	 * `@nxgt/httpyz` passes the method as the caller wrote it — `api.get(…)`
+	 * `@softistx/httpyz` passes the method as the caller wrote it — `api.get(…)`
 	 * gives `'get'` — and the conventions want `GET`, so a dashboard grouping
 	 * by method does not end up with two of each.
 	 */

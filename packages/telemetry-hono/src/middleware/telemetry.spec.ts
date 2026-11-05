@@ -10,7 +10,7 @@ import {
 	renderTraceparent,
 	type Signal,
 	type SpanRecord,
-} from '@nxgt/telemetry';
+} from '@softistx/telemetry';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { telemetry } from './telemetry';

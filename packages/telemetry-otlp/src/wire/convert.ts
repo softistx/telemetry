@@ -7,8 +7,8 @@ import type {
 	Signal,
 	SpanRecord,
 	SpanStatus,
-} from '@nxgt/telemetry';
-import { SEVERITY_NUMBER, SPAN_KIND_NUMBER } from '@nxgt/telemetry';
+} from '@softistx/telemetry';
+import { SEVERITY_NUMBER, SPAN_KIND_NUMBER } from '@softistx/telemetry';
 import type {
 	AnyValue,
 	ExportLogsServiceRequest,

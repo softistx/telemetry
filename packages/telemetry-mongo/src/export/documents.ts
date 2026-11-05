@@ -4,7 +4,7 @@ import {
 	type Signal,
 	signalAt,
 	signalSpan,
-} from '@nxgt/telemetry';
+} from '@softistx/telemetry';
 
 /**
  * A signal as it is stored.

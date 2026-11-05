@@ -1,11 +1,11 @@
-# @nxgt/telemetry-logging
+# @softistx/telemetry-logging
 
 The [winston](https://www.npmjs.com/package/winston) bridge for
-[`@nxgt/telemetry`](https://www.npmjs.com/package/@nxgt/telemetry), in both
+[`@softistx/telemetry`](https://github.com/orgs/softistx/packages/npm/package/telemetry), in both
 directions — and never both at once on the same logger.
 
 ```sh
-bun add @nxgt/telemetry @nxgt/telemetry-logging winston
+bun add @softistx/telemetry @softistx/telemetry-logging winston
 ```
 
 Most applications already log. This is for those: it connects the logger you
@@ -16,7 +16,7 @@ pipes.
 
 ```ts
 import winston from 'winston';
-import { telemetryFormat } from '@nxgt/telemetry-logging';
+import { telemetryFormat } from '@softistx/telemetry-logging';
 
 const logger = winston.createLogger({
   format: winston.format.combine(telemetryFormat(), winston.format.json()),
@@ -42,7 +42,7 @@ telemetryFormat({ traceField: 'trace_id', spanField: 'span_id', attributes: fals
 ## winston lines into the pipeline
 
 ```ts
-import { telemetryTransport } from '@nxgt/telemetry-logging';
+import { telemetryTransport } from '@softistx/telemetry-logging';
 
 logger.add(telemetryTransport({ source: 'CheckoutService' }));
 ```
@@ -79,7 +79,7 @@ line at a level the logger's own table does not know is **kept**, where
 ## Telemetry signals into a winston already in place
 
 ```ts
-import { winstonExporter } from '@nxgt/telemetry-logging';
+import { winstonExporter } from '@softistx/telemetry-logging';
 
 createTelemetry('checkout', {
   exporters: [winstonExporter({ logger })],

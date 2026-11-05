@@ -1,9 +1,9 @@
-# @nxgt/telemetry
+# @softistx/telemetry
 
 Logs and traces for a TypeScript service, with no OpenTelemetry SDK.
 
 ```sh
-bun add @nxgt/telemetry
+bun add @softistx/telemetry
 ```
 
 Zero runtime dependencies. Bun and Node; a browser gets everything but the
@@ -17,7 +17,7 @@ Logs written inside it carry its `traceId` and `spanId` without being told. A
 `traceparent` header is read on the way in and written on the way out, so the
 trace continues across services. Signals are handed to a pipeline that never
 blocks the caller and never throws at it, and exporters ship them: the console,
-a file, [OTLP](https://www.npmjs.com/package/@nxgt/telemetry-otlp), MongoDB.
+a file, [OTLP](https://github.com/orgs/softistx/packages/npm/package/telemetry-otlp), MongoDB.
 
 It is the TypeScript counterpart of `stx-telemetry` on the JVM, and shares its
 vocabulary exactly: the same severities, span kinds, statuses, `traceparent`
@@ -34,7 +34,7 @@ section that explains it.
 
 ```ts
 // telemetry.ts
-import { consoleExporter, createTelemetry } from '@nxgt/telemetry';
+import { consoleExporter, createTelemetry } from '@softistx/telemetry';
 
 export const telemetry = createTelemetry('checkout', {
   version: '1.4.0',
@@ -47,7 +47,7 @@ export const telemetry = createTelemetry('checkout', {
 state; create it at module level. [Logging](#logging)
 
 ```ts
-import { createLogger } from '@nxgt/telemetry';
+import { createLogger } from '@softistx/telemetry';
 
 const log = createLogger('CheckoutService');
 
@@ -58,7 +58,7 @@ log.info('checkout started', { cartSize: 3 });
 you chose. [Declared event](#declared-event)
 
 ```ts
-import { event } from '@nxgt/telemetry';
+import { event } from '@softistx/telemetry';
 import { z } from 'zod';
 
 const Charged = event('checkout.charged', z.object({ orderId: z.string(), amount: z.number() }));
@@ -70,7 +70,7 @@ log.info(Charged({ orderId: 'o-1', amount: 42 }));
 carries its `traceId`. [Spans](#spans)
 
 ```ts
-import { span } from '@nxgt/telemetry';
+import { span } from '@softistx/telemetry';
 
 export async function checkout(orderId: string) {
   return span('checkout', { attributes: { orderId } }, async (scope) => {
@@ -88,7 +88,7 @@ the way in and send the current one on the way out.
 [Propagation](#propagation-and-traceparent)
 
 ```ts
-import { continuing, currentTraceparent } from '@nxgt/telemetry';
+import { continuing, currentTraceparent } from '@softistx/telemetry';
 
 // in: an HTTP handler
 await continuing(request.headers.get('traceparent'), 'POST /checkout', { kind: 'server' }, () =>
@@ -103,14 +103,14 @@ await fetch('https://stock.internal/reserve', {
 ```
 
 With Hono and httpyz, the two integrations do both halves for you:
-[`@nxgt/telemetry-hono`](https://www.npmjs.com/package/@nxgt/telemetry-hono)
-and [`@nxgt/telemetry-httpyz`](https://www.npmjs.com/package/@nxgt/telemetry-httpyz).
+[`@softistx/telemetry-hono`](https://github.com/orgs/softistx/packages/npm/package/telemetry-hono)
+and [`@softistx/telemetry-httpyz`](https://github.com/orgs/softistx/packages/npm/package/telemetry-httpyz).
 
 **6. Put request-wide facts in scope once**, instead of passing them to every
 log call. [Context](#context)
 
 ```ts
-import { withAttributes } from '@nxgt/telemetry';
+import { withAttributes } from '@softistx/telemetry';
 
 await withAttributes({ tenant: 'acme' }, () => checkout(orderId));
 ```
@@ -119,7 +119,7 @@ await withAttributes({ tenant: 'acme' }, () => checkout(orderId));
 MongoDB. The code from steps 2 to 6 does not change. [Exporters](#exporters)
 
 ```ts
-import { otlpExporter } from '@nxgt/telemetry-otlp';
+import { otlpExporter } from '@softistx/telemetry-otlp';
 
 createTelemetry('checkout', {
   sampler: ratioSampler(0.1),   // keep one trace in ten; logs are never sampled
@@ -142,8 +142,8 @@ what it receives, instead of installing one globally.
 [Context](#context)
 
 ```ts
-import type { Exporter, Signal } from '@nxgt/telemetry';
-import { createTelemetry, withTelemetry } from '@nxgt/telemetry';
+import type { Exporter, Signal } from '@softistx/telemetry';
+import { createTelemetry, withTelemetry } from '@softistx/telemetry';
 
 const received: Signal[] = [];
 const collect: Exporter = { export: (_resource, batch) => void received.push(...batch) };
@@ -334,7 +334,7 @@ await continuing(request.headers.get('traceparent'), 'GET /orders', async () => 
 });
 ```
 
-`@nxgt/telemetry-httpyz` and `@nxgt/telemetry-hono` do both halves for you.
+`@softistx/telemetry-httpyz` and `@softistx/telemetry-hono` do both halves for you.
 
 ### Context
 
@@ -467,8 +467,8 @@ createTelemetry('checkout', { exporters: [counting, consoleExporter()] });
 ```
 
 Built in: `consoleExporter`, `jsonLinesExporter`, `fileExporter`. Elsewhere:
-`otlpExporter` (`@nxgt/telemetry-otlp`), `mongoExporter`
-(`@nxgt/telemetry-mongo`), `winstonExporter` (`@nxgt/telemetry-logging`).
+`otlpExporter` (`@softistx/telemetry-otlp`), `mongoExporter`
+(`@softistx/telemetry-mongo`), `winstonExporter` (`@softistx/telemetry-logging`).
 
 ### Pipeline and batch
 
@@ -490,7 +490,7 @@ createTelemetry('checkout', {
 ## The root
 
 ```ts
-import { createTelemetry, consoleExporter, ratioSampler } from '@nxgt/telemetry';
+import { createTelemetry, consoleExporter, ratioSampler } from '@softistx/telemetry';
 
 const telemetry = createTelemetry('checkout', {
   version: '1.4.0',
@@ -537,7 +537,7 @@ exporter's `close` may be called while an `export` is still in flight.
 ## Spans
 
 ```ts
-import { span, continuing } from '@nxgt/telemetry';
+import { span, continuing } from '@softistx/telemetry';
 
 await span('charge', { attributes: { orderId } }, async (scope) => {
   scope.event('gateway.called', { attempt });
@@ -570,7 +570,7 @@ it starts a fresh trace, exactly as `span` would.
 ## Logging
 
 ```ts
-import { createLogger, event } from '@nxgt/telemetry';
+import { createLogger, event } from '@softistx/telemetry';
 import { z } from 'zod';
 
 const Charged = event('checkout.charged', z.object({ orderId: z.string(), amount: z.number() }));
@@ -604,7 +604,7 @@ only the cost of building it.
 ## Context
 
 ```ts
-import { currentSpan, currentTraceparent, withAttributes, withTelemetry } from '@nxgt/telemetry';
+import { currentSpan, currentTraceparent, withAttributes, withTelemetry } from '@softistx/telemetry';
 
 await withAttributes({ tenant: 'acme' }, async () => {
   // every log and span in here carries tenant=acme
@@ -632,7 +632,7 @@ process each collect their own signals.
 An exporter is one function:
 
 ```ts
-import type { Exporter } from '@nxgt/telemetry';
+import type { Exporter } from '@softistx/telemetry';
 
 const exporter: Exporter = {
   export(resource, batch) { /* … */ },
@@ -650,7 +650,7 @@ a request to fail.
 ### The ones built in
 
 ```ts
-import { consoleExporter, jsonLinesExporter, fileExporter } from '@nxgt/telemetry';
+import { consoleExporter, jsonLinesExporter, fileExporter } from '@softistx/telemetry';
 
 consoleExporter()                                     // one readable line per signal
 jsonLinesExporter()                                   // one JSON object per line, on stdout
@@ -682,14 +682,14 @@ and nothing after it.
 
 Neither line format carries the resource: a file belongs to one service, so
 repeating its name on every line would be noise. An exporter that writes
-somewhere shared — `@nxgt/telemetry-mongo` — stamps it instead.
+somewhere shared — `@softistx/telemetry-mongo` — stamps it instead.
 
-`@nxgt/telemetry-otlp` and `@nxgt/telemetry-mongo` are the others.
+`@softistx/telemetry-otlp` and `@softistx/telemetry-mongo` are the others.
 
 ## Trace identity
 
 ```ts
-import { randomTraceId, parseTraceparent, renderTraceparent } from '@nxgt/telemetry';
+import { randomTraceId, parseTraceparent, renderTraceparent } from '@softistx/telemetry';
 
 const incoming = parseTraceparent(request.headers.get('traceparent'));
 // → { traceId, spanId, sampled, remote: true }, or null
@@ -713,7 +713,7 @@ refuses a span id where a trace id belongs. `isValidTraceId` and
 ## Sampling
 
 ```ts
-import { ratioSampler, alwaysSample, neverSample } from '@nxgt/telemetry';
+import { ratioSampler, alwaysSample, neverSample } from '@softistx/telemetry';
 
 const sampler = ratioSampler(0.1);   // keep a tenth of traces
 ```
@@ -740,7 +740,7 @@ index, filter and group by, and what OTLP accepts. Anything with structure is an
 event type, not an attribute.
 
 ```ts
-import { attributesOf } from '@nxgt/telemetry';
+import { attributesOf } from '@softistx/telemetry';
 
 attributesOf({ orderId: 'o-1', amount: 4200, retried: false });
 attributesOf({ orderId: 'o-1', code: undefined });   // → { orderId: 'o-1' }

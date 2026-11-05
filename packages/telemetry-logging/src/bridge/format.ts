@@ -1,4 +1,4 @@
-import { currentAttributes, currentSpan } from '@nxgt/telemetry';
+import { currentAttributes, currentSpan } from '@softistx/telemetry';
 
 /**
  * What winston hands a format, and what a format hands back.

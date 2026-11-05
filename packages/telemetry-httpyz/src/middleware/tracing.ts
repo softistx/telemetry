@@ -1,5 +1,5 @@
-import type { CallContext, Middleware, Next } from '@nxgt/httpyz';
-import { isDetached, type SpanScope, span } from '@nxgt/telemetry';
+import type { CallContext, Middleware, Next } from '@softistx/httpyz';
+import { isDetached, type SpanScope, span } from '@softistx/telemetry';
 import {
 	callAttributes,
 	callFailed,
@@ -39,7 +39,7 @@ export interface TracingOptions {
  * out.
  *
  * Per *request*, not per call: `retry` and `auth` sit **outside** the
- * middlewares in `@nxgt/httpyz`, so a retried call and a call replayed after a
+ * middlewares in `@softistx/httpyz`, so a retried call and a call replayed after a
  * token refresh each open a fresh span, and a middleware cannot see that it is
  * the second one. Three attempts are three spans under one parent, which is
  * what a trace should show.
@@ -102,7 +102,7 @@ export function tracing(options: TracingOptions = {}): Middleware {
  * fresh trace exactly as an absent header would.
  *
  * The header is set on the request in place, and a copy is made if that throws.
- * No runtime tested here refuses it — `@nxgt/httpyz` always hands over a
+ * No runtime tested here refuses it — `@softistx/httpyz` always hands over a
  * `Request` it built itself, whose headers are mutable — so the fallback is
  * belt and braces against a host that wraps one in something stricter. The copy
  * keeps the method, the URL, the body and the signal; a call must not fail
@@ -183,7 +183,7 @@ function fallbackName(): string {
 export const UNNAMED = 'HTTP';
 
 /**
- * The call's method, uppercased. `@nxgt/httpyz` passes it as the caller wrote
+ * The call's method, uppercased. `@softistx/httpyz` passes it as the caller wrote
  * it — `api.get(…)` gives `'get'` — and the semantic conventions want `GET`, so
  * a dashboard that groups by method does not end up with two of each.
  */

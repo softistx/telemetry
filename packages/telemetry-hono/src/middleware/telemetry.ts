@@ -5,7 +5,7 @@ import {
 	type Telemetry,
 	type TelemetryOptions,
 	withTelemetry,
-} from '@nxgt/telemetry';
+} from '@softistx/telemetry';
 import type { Context, MiddlewareHandler } from 'hono';
 import { matchedRoutes } from 'hono/route';
 import {

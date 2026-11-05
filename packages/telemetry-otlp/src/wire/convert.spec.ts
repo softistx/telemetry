@@ -6,7 +6,7 @@ import type {
 	SpanId,
 	SpanRecord,
 	TraceId,
-} from '@nxgt/telemetry';
+} from '@softistx/telemetry';
 import {
 	anyValue,
 	keyValues,

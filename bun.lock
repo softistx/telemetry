@@ -13,7 +13,7 @@
       },
     },
     "packages/telemetry": {
-      "name": "@nxgt/telemetry",
+      "name": "@softistx/telemetry",
       "version": "0.2.2",
       "devDependencies": {
         "@types/bun": "^1.4.2",
@@ -23,10 +23,10 @@
       },
     },
     "packages/telemetry-hono": {
-      "name": "@nxgt/telemetry-hono",
+      "name": "@softistx/telemetry-hono",
       "version": "0.2.1",
       "dependencies": {
-        "@nxgt/telemetry": "workspace:^",
+        "@softistx/telemetry": "workspace:^",
       },
       "devDependencies": {
         "@types/bun": "^1.4.2",
@@ -41,28 +41,28 @@
       ],
     },
     "packages/telemetry-httpyz": {
-      "name": "@nxgt/telemetry-httpyz",
+      "name": "@softistx/telemetry-httpyz",
       "version": "0.2.2",
       "dependencies": {
-        "@nxgt/telemetry": "workspace:^",
+        "@softistx/telemetry": "workspace:^",
       },
       "devDependencies": {
-        "@nxgt/httpyz": "0.5.0",
+        "@softistx/httpyz": "0.6.0",
         "@types/bun": "^1.4.2",
       },
       "peerDependencies": {
-        "@nxgt/httpyz": ">=0.3.0 <0.6.0",
+        "@softistx/httpyz": ">=0.6.0 <0.7.0",
         "typescript": "^6.0.3",
       },
       "optionalPeers": [
-        "@nxgt/httpyz",
+        "@softistx/httpyz",
       ],
     },
     "packages/telemetry-logging": {
-      "name": "@nxgt/telemetry-logging",
+      "name": "@softistx/telemetry-logging",
       "version": "0.2.2",
       "dependencies": {
-        "@nxgt/telemetry": "workspace:^",
+        "@softistx/telemetry": "workspace:^",
       },
       "devDependencies": {
         "@types/bun": "^1.4.2",
@@ -78,10 +78,10 @@
       ],
     },
     "packages/telemetry-mongo": {
-      "name": "@nxgt/telemetry-mongo",
+      "name": "@softistx/telemetry-mongo",
       "version": "0.2.1",
       "dependencies": {
-        "@nxgt/telemetry": "workspace:^",
+        "@softistx/telemetry": "workspace:^",
       },
       "devDependencies": {
         "@types/bun": "^1.4.2",
@@ -97,10 +97,10 @@
       ],
     },
     "packages/telemetry-otlp": {
-      "name": "@nxgt/telemetry-otlp",
+      "name": "@softistx/telemetry-otlp",
       "version": "0.2.2",
       "dependencies": {
-        "@nxgt/telemetry": "workspace:^",
+        "@softistx/telemetry": "workspace:^",
       },
       "devDependencies": {
         "@types/bun": "^1.4.2",
@@ -182,23 +182,23 @@
 
     "@mongodb-js/saslprep": ["@mongodb-js/saslprep@1.5.4", "", { "dependencies": { "sparse-bitfield": "^3.0.3" } }, "sha512-05UC0jQsjKAOuXQ0H9Ud9vUTJpZIg+n/FinpR30tI5I8pY2inTfPOZ5OF/cg3Ce/N9MoD1xhRCeOsJtuTbFYlw=="],
 
-    "@nxgt/httpyz": ["@nxgt/httpyz@0.5.0", "", { "peerDependencies": { "typescript": "^6.0.3 || ^7.0.0" } }, "sha512-mEJofa6wB3s9FAPFlKO5FxHMIuZLTEIg3KafWMc7TDOBxy1LWKZiXI5O5LH7ISxgsCYoFekJlZe0fxlrPgQx8g=="],
-
-    "@nxgt/telemetry": ["@nxgt/telemetry@workspace:packages/telemetry"],
-
-    "@nxgt/telemetry-hono": ["@nxgt/telemetry-hono@workspace:packages/telemetry-hono"],
-
-    "@nxgt/telemetry-httpyz": ["@nxgt/telemetry-httpyz@workspace:packages/telemetry-httpyz"],
-
-    "@nxgt/telemetry-logging": ["@nxgt/telemetry-logging@workspace:packages/telemetry-logging"],
-
-    "@nxgt/telemetry-mongo": ["@nxgt/telemetry-mongo@workspace:packages/telemetry-mongo"],
-
-    "@nxgt/telemetry-otlp": ["@nxgt/telemetry-otlp@workspace:packages/telemetry-otlp"],
-
     "@pnpm/deps.graph-sequencer": ["@pnpm/deps.graph-sequencer@1100.0.1", "", {}, "sha512-pOr5+q1fLYKwFN3LAJuGZEnfXDcQ73zqgDHMtGy+K+uIoUqyY+6MeDCWFwfu+4EFuq76I5EPFofoNAI+Bmmq4A=="],
 
     "@so-ric/colorspace": ["@so-ric/colorspace@1.1.6", "", { "dependencies": { "color": "^5.0.2", "text-hex": "1.0.x" } }, "sha512-/KiKkpHNOBgkFJwu9sh48LkHSMYGyuTcSFK/qMBdnOAlrRJzRSXAOFB5qwzaVQuDl8wAvHVMkaASQDReTahxuw=="],
+
+    "@softistx/httpyz": ["@softistx/httpyz@0.6.0", "https://npm.pkg.github.com/download/@softistx/httpyz/0.6.0/10a8049f883048d97f4d969357bfbd38ed05aa2b", { "peerDependencies": { "typescript": "^6.0.3 || ^7.0.0" } }, "sha512-e+Jt+BUrK7ICgEzEcz+Jwm+kBqaRhJUiHbHkrcQjESD3Wy0guGBuwO0WsShGdxHtAahb5lkeWoCisBfRp26sJQ=="],
+
+    "@softistx/telemetry": ["@softistx/telemetry@workspace:packages/telemetry"],
+
+    "@softistx/telemetry-hono": ["@softistx/telemetry-hono@workspace:packages/telemetry-hono"],
+
+    "@softistx/telemetry-httpyz": ["@softistx/telemetry-httpyz@workspace:packages/telemetry-httpyz"],
+
+    "@softistx/telemetry-logging": ["@softistx/telemetry-logging@workspace:packages/telemetry-logging"],
+
+    "@softistx/telemetry-mongo": ["@softistx/telemetry-mongo@workspace:packages/telemetry-mongo"],
+
+    "@softistx/telemetry-otlp": ["@softistx/telemetry-otlp@workspace:packages/telemetry-otlp"],
 
     "@types/bun": ["@types/bun@1.4.2", "", { "dependencies": { "bun-types": "1.4.2" } }, "sha512-GimotNn7+ZV0uVArItBbriZsR1oNf0+WTzPkdcFrzShI7k2norL0uzEaJT8T33dWr7O/c9ZDuAFQrctKCi72oQ=="],
 

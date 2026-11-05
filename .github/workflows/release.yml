@@ -20,13 +20,14 @@ concurrency:
 permissions:
   contents: write
   pull-requests: write
+  packages: write
 
 jobs:
   release:
     name: Release
-    # GitHub-hosted: this repository is public, so the minutes are free and
-    # unlimited.
-    runs-on: ubuntu-latest
+    # The runner comes from the org variable CI_RUNNER_LIBS, JSON: a string or a
+    # label array; ubuntu-latest when unset.
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -34,10 +35,14 @@ jobs:
           fetch-depth: 0
       - name: Setup
         uses: ./.github/actions/setup
+        with:
+          token: ${{ secrets.PACKAGES_TOKEN }}
       - name: Build packages
         run: bun run build
-      # No npmrc step: `bunfig.toml` reads $NPM_TOKEN from the environment.
-      # v2 of the action no longer writes one from NPM_TOKEN either.
+      # No npmrc: `bun publish` authenticates with `Bearer $GITHUB_TOKEN` from
+      # the `[install.scopes]` entry of `bunfig.toml`. The install above used
+      # PACKAGES_TOKEN to read @softistx/httpyz; publishing uses the job's
+      # token, which carries `packages: write`.
       - name: Version or publish
         uses: changesets/action@v2
         with:
@@ -48,7 +53,6 @@ jobs:
           # v2 ignores GITHUB_TOKEN in env for its own GitHub API calls.
           github-token: ${{ secrets.GITHUB_TOKEN }}
         env:
-          # changelog-github still reads GITHUB_TOKEN while versioning.
-          # NPM_TOKEN publishes, read through bunfig.toml.
+          # changelog-github reads GITHUB_TOKEN while versioning, and `bun publish`
+          # reads it through bunfig.toml to publish to GitHub Packages.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

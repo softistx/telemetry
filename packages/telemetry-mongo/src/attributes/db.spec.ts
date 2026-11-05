@@ -105,7 +105,7 @@ describe('splitAddress', () => {
 
 	/**
 	 * The brackets are kept, because `new URL(…).hostname` keeps them too — a
-	 * client span from here and one from `@nxgt/telemetry-httpyz` must agree
+	 * client span from here and one from `@softistx/telemetry-httpyz` must agree
 	 * about `server.address`.
 	 */
 	test('keeps the brackets of an IPv6 literal', () => {

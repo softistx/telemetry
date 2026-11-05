@@ -18,7 +18,7 @@ import {
 	span,
 	type Telemetry,
 	withTelemetry,
-} from '@nxgt/telemetry';
+} from '@softistx/telemetry';
 import { MongoClient } from 'mongodb';
 import { startMongo, type TestServer } from '../../test/server';
 import { DRIVER_COMMANDS, instrumentMongo, MAX_IN_FLIGHT } from './commands';
@@ -420,7 +420,7 @@ describe('what the driver reports but a test cannot provoke', () => {
 
 	/**
 	 * A dashboard that counts an abort as a failure is a dashboard nobody
-	 * trusts. It is the same rule `@nxgt/telemetry-httpyz` applies to a
+	 * trusts. It is the same rule `@softistx/telemetry-httpyz` applies to a
 	 * timeout.
 	 */
 	test('an aborted command is cancelled, not an error', async () => {

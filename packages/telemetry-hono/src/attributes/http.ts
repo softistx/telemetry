@@ -1,4 +1,4 @@
-import type { Attributes } from '@nxgt/telemetry';
+import type { Attributes } from '@softistx/telemetry';
 
 /**
  * The semantic conventions this middleware sets, by name. They are the ones a
