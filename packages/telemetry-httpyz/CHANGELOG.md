@@ -1,5 +1,16 @@
 # @nxgt/telemetry-httpyz
 
+## 0.3.0
+
+### Minor Changes
+
+- [#35](https://github.com/softistx/nxgt-telemetry/pull/35) [`99c22ab`](https://github.com/softistx/nxgt-telemetry/commit/99c22abcb39d9cafe124b3da152e722a5af0acb7) Thanks [@SteveGT96](https://github.com/SteveGT96)! - The package moved from `@nxgt/telemetry-httpyz` (npm) to `@softistx/telemetry-httpyz` on GitHub Packages, private. Nothing in the API changed: replace `@nxgt/telemetry-httpyz` with `@softistx/telemetry-httpyz` in your imports and `package.json`, and add the `@softistx` scope to `bunfig.toml` with a token that has `read:packages`. `@nxgt/telemetry-httpyz` gets no new version. The optional peer \`@nxgt/httpyz\` is now \`@softistx/httpyz\` (\`>=0.6.0 <0.7.0\`).
+
+### Patch Changes
+
+- Updated dependencies [[`99c22ab`](https://github.com/softistx/nxgt-telemetry/commit/99c22abcb39d9cafe124b3da152e722a5af0acb7)]:
+  - @softistx/telemetry@0.3.0
+
 ## 0.2.2
 
 ### Patch Changes
