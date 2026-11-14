@@ -186,7 +186,7 @@
 
     "@so-ric/colorspace": ["@so-ric/colorspace@1.1.6", "", { "dependencies": { "color": "^5.0.2", "text-hex": "1.0.x" } }, "sha512-/KiKkpHNOBgkFJwu9sh48LkHSMYGyuTcSFK/qMBdnOAlrRJzRSXAOFB5qwzaVQuDl8wAvHVMkaASQDReTahxuw=="],
 
-    "@softistx/httpyz": ["@softistx/httpyz@0.6.0", "https://npm.pkg.github.com/download/@softistx/httpyz/0.6.0/10a8049f883048d97f4d969357bfbd38ed05aa2b", { "peerDependencies": { "typescript": "^6.0.3 || ^7.0.0" } }, "sha512-e+Jt+BUrK7ICgEzEcz+Jwm+kBqaRhJUiHbHkrcQjESD3Wy0guGBuwO0WsShGdxHtAahb5lkeWoCisBfRp26sJQ=="],
+    "@softistx/httpyz": ["@softistx/httpyz@0.6.0", "https://npm.softistx.com/@softistx/httpyz/-/httpyz-0.6.0.tgz", { "peerDependencies": { "typescript": "^6.0.3 || ^7.0.0" } }, "sha512-e+Jt+BUrK7ICgEzEcz+Jwm+kBqaRhJUiHbHkrcQjESD3Wy0guGBuwO0WsShGdxHtAahb5lkeWoCisBfRp26sJQ=="],
 
     "@softistx/telemetry": ["@softistx/telemetry@workspace:packages/telemetry"],
 

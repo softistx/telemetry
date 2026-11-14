@@ -36,13 +36,14 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
         with:
-          token: ${{ secrets.PACKAGES_TOKEN }}
+          token: ${{ secrets.NPM_REGISTRY_TOKEN }}
       - name: Build packages
         run: bun run build
-      # No npmrc: `bun publish` authenticates with `Bearer $GITHUB_TOKEN` from
-      # the `[install.scopes]` entry of `bunfig.toml`. The install above used
-      # PACKAGES_TOKEN to read @softistx/httpyz; publishing uses the job's
-      # token, which carries `packages: write`.
+      # No npmrc: scripts/publish.ts gives each `bun publish` a throwaway
+      # bunfig. The install above used NPM_REGISTRY_TOKEN to read
+      # @softistx/httpyz. Dual publish for 30 days (SteveGT96/nxgt-docker#58):
+      # npm.softistx.com with NPM_REGISTRY_PUBLISH_TOKEN, GitHub Packages with
+      # the job's token, which carries `packages: write`.
       - name: Version or publish
         uses: changesets/action@v2
         with:
@@ -53,6 +54,8 @@ jobs:
           # v2 ignores GITHUB_TOKEN in env for its own GitHub API calls.
           github-token: ${{ secrets.GITHUB_TOKEN }}
         env:
-          # changelog-github reads GITHUB_TOKEN while versioning, and `bun publish`
-          # reads it through bunfig.toml to publish to GitHub Packages.
+          # changelog-github reads GITHUB_TOKEN while versioning, and the publish
+          # script uses it for GitHub Packages.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_REGISTRY_TOKEN: ${{ secrets.NPM_REGISTRY_TOKEN }}
+          NPM_REGISTRY_PUBLISH_TOKEN: ${{ secrets.NPM_REGISTRY_PUBLISH_TOKEN }}

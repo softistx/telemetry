@@ -1,6 +1,6 @@
 /**
  * Whether npm's registry knows the package. A network failure answers no.
- * A private @softistx package is on GitHub Packages, not npm, so it always
+ * A private @softistx package is on npm.softistx.com, not npm, so it always
  * answers no here: an optional private peer is deliberately left out of the
  * probe install.
  */
