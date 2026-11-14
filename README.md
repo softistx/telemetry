@@ -4,12 +4,12 @@ Logs and traces for a TypeScript service, without an OpenTelemetry SDK.
 
 | Package | | |
 | --- | --- | --- |
-| [`@softistx/telemetry`](packages/telemetry) | the core: `createTelemetry`, `span`, `continuing`, a logger whose events are declared rather than stringified, W3C `traceparent` propagation over `AsyncLocalStorage`, sampling decided once by the root, and a pipeline that never blocks the caller. No runtime dependency | [GitHub Packages](https://github.com/orgs/softistx/packages/npm/package/telemetry) |
-| [`@softistx/telemetry-otlp`](packages/telemetry-otlp) | an OTLP/HTTP exporter, JSON over `fetch`, with retry and gzip. Any collector that speaks OTLP takes it | [GitHub Packages](https://github.com/orgs/softistx/packages/npm/package/telemetry-otlp) |
-| [`@softistx/telemetry-hono`](packages/telemetry-hono) | a Hono middleware: one span per request, wrapping the handler, `traceparent` in and out, `http.route` after routing | [GitHub Packages](https://github.com/orgs/softistx/packages/npm/package/telemetry-hono) |
-| [`@softistx/telemetry-httpyz`](packages/telemetry-httpyz) | the other half: a client span per outgoing call, with the current `traceparent` injected | [GitHub Packages](https://github.com/orgs/softistx/packages/npm/package/telemetry-httpyz) |
-| [`@softistx/telemetry-mongo`](packages/telemetry-mongo) | signals stored in MongoDB behind a TTL index, and command-level spans from the driver's own monitoring | [GitHub Packages](https://github.com/orgs/softistx/packages/npm/package/telemetry-mongo) |
-| [`@softistx/telemetry-logging`](packages/telemetry-logging) | the winston bridge, in both directions: existing log lines gain `traceId`, or telemetry is written through a winston you already have | [GitHub Packages](https://github.com/orgs/softistx/packages/npm/package/telemetry-logging) |
+| [`@softistx/telemetry`](packages/telemetry) | the core: `createTelemetry`, `span`, `continuing`, a logger whose events are declared rather than stringified, W3C `traceparent` propagation over `AsyncLocalStorage`, sampling decided once by the root, and a pipeline that never blocks the caller. No runtime dependency | [npm.softistx.com](https://npm.softistx.com/-/web/detail/@softistx/telemetry) |
+| [`@softistx/telemetry-otlp`](packages/telemetry-otlp) | an OTLP/HTTP exporter, JSON over `fetch`, with retry and gzip. Any collector that speaks OTLP takes it | [npm.softistx.com](https://npm.softistx.com/-/web/detail/@softistx/telemetry-otlp) |
+| [`@softistx/telemetry-hono`](packages/telemetry-hono) | a Hono middleware: one span per request, wrapping the handler, `traceparent` in and out, `http.route` after routing | [npm.softistx.com](https://npm.softistx.com/-/web/detail/@softistx/telemetry-hono) |
+| [`@softistx/telemetry-httpyz`](packages/telemetry-httpyz) | the other half: a client span per outgoing call, with the current `traceparent` injected | [npm.softistx.com](https://npm.softistx.com/-/web/detail/@softistx/telemetry-httpyz) |
+| [`@softistx/telemetry-mongo`](packages/telemetry-mongo) | signals stored in MongoDB behind a TTL index, and command-level spans from the driver's own monitoring | [npm.softistx.com](https://npm.softistx.com/-/web/detail/@softistx/telemetry-mongo) |
+| [`@softistx/telemetry-logging`](packages/telemetry-logging) | the winston bridge, in both directions: existing log lines gain `traceId`, or telemetry is written through a winston you already have | [npm.softistx.com](https://npm.softistx.com/-/web/detail/@softistx/telemetry-logging) |
 
 Each package's README shows how to use it, then documents every
 function, class and type it exports in its **API** section.
@@ -22,12 +22,12 @@ events, sampling, exporters, the pipeline — with a short example for each.
 
 ## Installing
 
-The packages are private, on GitHub Packages. Map the scope in `bunfig.toml`
-and export a token with `read:packages`:
+The packages are private, on the self-hosted registry npm.softistx.com. Map the
+scope in `bunfig.toml` and export `NPM_REGISTRY_TOKEN`:
 
 ```toml
 [install.scopes]
-"@softistx" = { url = "https://npm.pkg.github.com/", token = "$GITHUB_TOKEN" }
+"@softistx" = { url = "https://npm.softistx.com/", token = "$NPM_REGISTRY_TOKEN" }
 ```
 
 ## Usage

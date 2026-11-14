@@ -5,9 +5,11 @@ import { join } from 'node:path';
 import {
 	appendChangesetsOutput,
 	changesetsGitTagEvent,
+	GITHUB_PACKAGES,
 	inDependencyOrder,
 	isPublished,
 	type Pkg,
+	SOFTISTX,
 } from './publish';
 
 describe('changesets/action@v2 output', () => {
@@ -126,5 +128,35 @@ describe('isPublished', () => {
 		await expect(
 			isPublished('@softistx/a', '1.0.0', answer(403)),
 		).rejects.toThrow('403');
+	});
+
+	test('reads the registry it is given, with that registry token', async () => {
+		process.env.NPM_REGISTRY_PUBLISH_TOKEN = 'p';
+		let seen: { url: string; auth: string } | undefined;
+		const fetcher = (async (url: string, init?: RequestInit) => {
+			seen = {
+				url,
+				auth: new Headers(init?.headers).get('authorization') ?? '',
+			};
+			return new Response(null, { status: 404 });
+		}) as unknown as typeof fetch;
+		expect(await isPublished('@softistx/a', '1.0.0', fetcher, SOFTISTX)).toBe(
+			false,
+		);
+		expect(seen).toEqual({
+			url: 'https://npm.softistx.com/@softistx%2Fa',
+			auth: 'Bearer p',
+		});
+	});
+
+	test('names the missing token of the registry', async () => {
+		process.env.NPM_REGISTRY_PUBLISH_TOKEN = '';
+		await expect(
+			isPublished('@softistx/a', '1.0.0', answer(404), SOFTISTX),
+		).rejects.toThrow('NPM_REGISTRY_PUBLISH_TOKEN is unset');
+		process.env.GITHUB_TOKEN = 't';
+		expect(
+			await isPublished('@softistx/a', '1.0.0', answer(404), GITHUB_PACKAGES),
+		).toBe(false);
 	});
 });

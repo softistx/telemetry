@@ -71,12 +71,12 @@ describe('manifestShapeProblems', () => {
 });
 
 describe('accessProblems', () => {
-	test('accepts a package published restricted to GitHub Packages', () => {
+	test('accepts a package published restricted to npm.softistx.com', () => {
 		expect(
 			accessProblems({
 				name: '@softistx/telemetry',
 				publishConfig: {
-					registry: 'https://npm.pkg.github.com',
+					registry: 'https://npm.softistx.com',
 					access: 'restricted',
 				},
 			}),
@@ -85,7 +85,7 @@ describe('accessProblems', () => {
 
 	test('refuses a package with no publishConfig', () => {
 		expect(accessProblems({ name: '@softistx/telemetry' })).toEqual([
-			'@softistx/telemetry: publishConfig must be { registry: "https://npm.pkg.github.com", access: "restricted" }; these packages are private',
+			'@softistx/telemetry: publishConfig must be { registry: "https://npm.softistx.com", access: "restricted" }; these packages are private',
 		]);
 	});
 
