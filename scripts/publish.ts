@@ -34,6 +34,7 @@
 import {
 	appendFile,
 	mkdtemp,
+	readFile,
 	rm as removePath,
 	writeFile,
 } from 'node:fs/promises';
@@ -167,12 +168,21 @@ export async function isPublished(
 /**
  * `bun publish` to one registry. The scope's url and token come from a
  * throwaway bunfig (mode 0600, in a private temp directory), so the other
- * registry's token is never offered to this one.
+ * registry's token is never offered to this one. `bun publish --registry` is
+ * ignored when the manifest has `publishConfig.registry`, so that field is
+ * pointed at the target while the call runs and the manifest is restored
+ * whatever happens.
  */
 export async function publishTo(
 	pkg: Pkg,
 	registry: Registry,
+	dryRun = false,
 ): Promise<{ ok: boolean; output: string }> {
+	const manifestPath = join(pkg.dir, 'package.json');
+	const original = await readFile(manifestPath, 'utf8');
+	const manifest = JSON.parse(original) as {
+		publishConfig?: Record<string, unknown>;
+	};
 	const dir = await mkdtemp(join(tmpdir(), 'publish-'));
 	try {
 		const config = join(dir, 'bunfig.toml');
@@ -181,9 +191,15 @@ export async function publishTo(
 			`[install.scopes]\n"@softistx" = { url = "${registry.url}/", token = "$${registry.tokenEnv}" }\n`,
 			{ mode: 0o600 },
 		);
+		manifest.publishConfig = {
+			...manifest.publishConfig,
+			registry: registry.url,
+		};
+		await writeFile(manifestPath, `${JSON.stringify(manifest, null, '\t')}\n`);
 		// `--config=<path>`: Bun reads `--config <path>` as the tarball to publish.
+		const flags = dryRun ? ['--dry-run'] : [];
 		const result =
-			await $`bun publish --config=${config} --registry ${registry.url}`
+			await $`bun publish --config=${config} --registry=${registry.url} ${flags}`
 				.cwd(pkg.dir)
 				.quiet()
 				.nothrow();
@@ -192,6 +208,7 @@ export async function publishTo(
 			output: `${result.stdout.toString()}${result.stderr.toString()}`,
 		};
 	} finally {
+		await writeFile(manifestPath, original);
 		await removePath(dir, { recursive: true, force: true });
 	}
 }
