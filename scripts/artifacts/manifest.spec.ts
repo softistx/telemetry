@@ -71,44 +71,64 @@ describe('manifestShapeProblems', () => {
 });
 
 describe('accessProblems', () => {
-	test('accepts a package published restricted to npm.softistx.com', () => {
+	const privateConfig = {
+		registry: 'https://npm.softistx.com',
+		access: 'restricted',
+	};
+	const publicConfig = {
+		registry: 'https://registry.npmjs.org',
+		access: 'public',
+	};
+
+	test('accepts the private config on a private package', () => {
 		expect(
 			accessProblems({
-				name: '@softistx/telemetry',
-				publishConfig: {
-					registry: 'https://npm.softistx.com',
-					access: 'restricted',
-				},
+				name: '@softistx/telemetry-hono',
+				publishConfig: privateConfig,
 			}),
 		).toEqual([]);
 	});
 
-	test('refuses a package with no publishConfig', () => {
-		expect(accessProblems({ name: '@softistx/telemetry' })).toEqual([
-			'@softistx/telemetry: publishConfig must be { registry: "https://npm.softistx.com", access: "restricted" } (private) or { registry: "https://registry.npmjs.org", access: "public" } (public)',
+	test('accepts the public config on the two public packages', () => {
+		for (const name of ['@softistx/telemetry', '@softistx/telemetry-otlp']) {
+			expect(accessProblems({ name, publishConfig: publicConfig })).toEqual([]);
+		}
+	});
+
+	test('refuses the public config on a private package', () => {
+		expect(
+			accessProblems({
+				name: '@softistx/telemetry-mongo',
+				publishConfig: publicConfig,
+			}),
+		).toEqual([
+			'@softistx/telemetry-mongo: publishConfig must be { registry: "https://npm.softistx.com", access: "restricted" } (this package is private)',
 		]);
 	});
 
-	test('accepts a package published public to npmjs', () => {
+	test('refuses the private config on a public package', () => {
 		expect(
 			accessProblems({
-				name: '@softistx/telemetry',
-				publishConfig: {
-					registry: 'https://registry.npmjs.org',
-					access: 'public',
-				},
+				name: '@softistx/telemetry-otlp',
+				publishConfig: privateConfig,
 			}),
-		).toEqual([]);
+		).toEqual([
+			'@softistx/telemetry-otlp: publishConfig must be { registry: "https://registry.npmjs.org", access: "public" } (this package is public on npmjs)',
+		]);
+	});
+
+	test('refuses a package with no publishConfig', () => {
+		expect(accessProblems({ name: '@softistx/telemetry-hono' })).toHaveLength(
+			1,
+		);
+		expect(accessProblems({ name: '@softistx/telemetry' })).toHaveLength(1);
 	});
 
 	test('refuses npmjs with restricted access', () => {
 		expect(
 			accessProblems({
 				name: '@softistx/telemetry',
-				publishConfig: {
-					registry: 'https://registry.npmjs.org',
-					access: 'restricted',
-				},
+				publishConfig: { ...publicConfig, access: 'restricted' },
 			}),
 		).toHaveLength(1);
 	});

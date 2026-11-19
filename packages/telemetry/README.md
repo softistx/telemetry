@@ -17,7 +17,7 @@ Logs written inside it carry its `traceId` and `spanId` without being told. A
 `traceparent` header is read on the way in and written on the way out, so the
 trace continues across services. Signals are handed to a pipeline that never
 blocks the caller and never throws at it, and exporters ship them: the console,
-a file, [OTLP](https://github.com/orgs/softistx/packages/npm/package/telemetry-otlp), MongoDB.
+a file, [OTLP](https://www.npmjs.com/package/@softistx/telemetry-otlp), MongoDB.
 
 It is the TypeScript counterpart of `stx-telemetry` on the JVM, and shares its
 vocabulary exactly: the same severities, span kinds, statuses, `traceparent`
@@ -103,8 +103,8 @@ await fetch('https://stock.internal/reserve', {
 ```
 
 With Hono and httpyz, the two integrations do both halves for you:
-[`@softistx/telemetry-hono`](https://github.com/orgs/softistx/packages/npm/package/telemetry-hono)
-and [`@softistx/telemetry-httpyz`](https://github.com/orgs/softistx/packages/npm/package/telemetry-httpyz).
+[`@softistx/telemetry-hono`](https://npm.softistx.com/-/web/detail/@softistx/telemetry-hono)
+and [`@softistx/telemetry-httpyz`](https://npm.softistx.com/-/web/detail/@softistx/telemetry-httpyz).
 
 **6. Put request-wide facts in scope once**, instead of passing them to every
 log call. [Context](#context)

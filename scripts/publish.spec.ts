@@ -1,19 +1,37 @@
-import { describe, expect, test } from 'bun:test';
+import { afterEach, describe, expect, test } from 'bun:test';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { appendChangesetsOutput, changesetsGitTagEvent } from './publish';
 import {
-	appendChangesetsOutput,
-	changesetsGitTagEvent,
-	GITHUB_PACKAGES,
 	inDependencyOrder,
+	type Pkg,
+	packagesFor,
+	parseOnly,
+} from './publish/packages';
+import {
+	GITHUB_PACKAGES,
 	isAlreadyPublishedError,
 	isPublished,
 	NPMJS,
-	type Pkg,
+	publishFlags,
+	REGISTRIES,
 	registriesFor,
 	SOFTISTX,
-} from './publish';
+} from './publish/registries';
+
+const savedEnv = {
+	NPM_TOKEN: process.env.NPM_TOKEN,
+	NPM_REGISTRY_PUBLISH_TOKEN: process.env.NPM_REGISTRY_PUBLISH_TOKEN,
+	GITHUB_TOKEN: process.env.GITHUB_TOKEN,
+};
+
+afterEach(() => {
+	for (const [key, value] of Object.entries(savedEnv)) {
+		if (value === undefined) delete process.env[key];
+		else process.env[key] = value;
+	}
+});
 
 describe('changesets/action@v2 output', () => {
 	test('emits one NDJSON git-tag event per line', () => {
@@ -193,5 +211,64 @@ describe('npmjs', () => {
 			),
 		).toBe(true);
 		expect(isAlreadyPublishedError('npm error code E403')).toBe(false);
+	});
+});
+
+describe('registry routing', () => {
+	test('no publishConfig or an unknown registry goes to the private registries', () => {
+		expect(registriesFor({})).toEqual([...REGISTRIES]);
+		expect(registriesFor({ registry: undefined })).toEqual([...REGISTRIES]);
+		expect(registriesFor({ registry: 'https://example.com' })).toEqual([
+			...REGISTRIES,
+		]);
+	});
+});
+
+describe('publishFlags', () => {
+	test('--access=public only for npmjs', () => {
+		expect(publishFlags(NPMJS)).toEqual(['--access=public']);
+		expect(publishFlags(SOFTISTX)).toEqual([]);
+		expect(publishFlags(GITHUB_PACKAGES)).toEqual([]);
+	});
+
+	test('--dry-run comes first', () => {
+		expect(publishFlags(NPMJS, true)).toEqual(['--dry-run', '--access=public']);
+		expect(publishFlags(SOFTISTX, true)).toEqual(['--dry-run']);
+	});
+});
+
+describe('--only', () => {
+	const pkgs = [
+		{ name: 'a', registry: 'https://registry.npmjs.org' },
+		{ name: 'b', registry: 'https://npm.softistx.com' },
+		{ name: 'c' },
+	];
+
+	test('npmjs keeps the packages published there', () => {
+		expect(packagesFor(pkgs, 'npmjs').map((p) => p.name)).toEqual(['a']);
+	});
+
+	test('private keeps the others, a package with no publishConfig included', () => {
+		expect(packagesFor(pkgs, 'private').map((p) => p.name)).toEqual(['b', 'c']);
+	});
+
+	test('parseOnly requires npmjs or private', () => {
+		expect(parseOnly(['bun', 'publish.ts', '--only=npmjs'])).toBe('npmjs');
+		expect(parseOnly(['--only=private'])).toBe('private');
+		expect(() => parseOnly(['bun', 'publish.ts'])).toThrow(
+			'--only=npmjs or --only=private is required, got nothing',
+		);
+		expect(() => parseOnly(['--only=github'])).toThrow('got "github"');
+	});
+});
+
+describe('E409 previously staged', () => {
+	test('is skipped, not failed, however npm words it', () => {
+		expect(
+			isAlreadyPublishedError(
+				'409 Conflict - Cannot publish over the previously staged version',
+			),
+		).toBe(true);
+		expect(isAlreadyPublishedError('E409 something else')).toBe(false);
 	});
 });

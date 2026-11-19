@@ -44,6 +44,7 @@ A Hono service that exports to an OpenTelemetry collector, calls another
 service, reads MongoDB and keeps its existing winston logger:
 
 ```sh
+# -hono, -httpyz, -mongo and -logging are private: they need the registry setup above
 bun add @softistx/telemetry @softistx/telemetry-otlp @softistx/telemetry-hono \
   @softistx/telemetry-httpyz @softistx/telemetry-mongo @softistx/telemetry-logging
 ```
@@ -141,7 +142,10 @@ bun run verify:artifacts
 ```
 
 A change under `packages/` needs a changeset (`bun changeset`). Merging to
-`develop` opens a "Version packages" PR, and merging that PR publishes.
+`develop` opens a "Version packages" PR, and merging that PR publishes the four
+private packages. The two public ones (`@softistx/telemetry`,
+`@softistx/telemetry-otlp`) publish to npmjs from a tag, through `publish.yml`
+(`bun run changeset:publish:npm`).
 [AGENTS.md](AGENTS.md) explains why each of these steps exists.
 
 ## License

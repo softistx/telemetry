@@ -1,6 +1,6 @@
 # @softistx/telemetry-mongo
 
-MongoDB for [`@softistx/telemetry`](https://github.com/orgs/softistx/packages/npm/package/telemetry),
+MongoDB for [`@softistx/telemetry`](https://www.npmjs.com/package/@softistx/telemetry),
 two ways round: an **exporter** that stores signals in a collection, and an
 **instrumentation** that turns every command the driver sends into a client
 span.

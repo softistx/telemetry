@@ -36,6 +36,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # Only a commit already on develop publishes (a tag on a branch that was
+      # never reviewed must not reach npm).
+      - name: Require the commit on develop
+        run: |
+          git fetch origin develop
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/develop
       # The install still reads @softistx/httpyz from npm.softistx.com.
       - name: Setup
         uses: ./.github/actions/setup

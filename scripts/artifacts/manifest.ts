@@ -88,16 +88,24 @@ const PUBLIC_ACCESS = {
 	access: 'public',
 };
 
-/** A package whose `publishConfig` is neither the private nor the public one. */
+/** The two packages published publicly on npmjs; every other package is private. */
+export const PUBLIC_PACKAGES: ReadonlySet<string> = new Set([
+	'@softistx/telemetry',
+	'@softistx/telemetry-otlp',
+]);
+
+/** A package whose `publishConfig` is not the one its visibility requires. */
 export function accessProblems(manifest: Record<string, unknown>): string[] {
 	const name = manifest.name as string;
 	const config = manifest.publishConfig as Record<string, unknown> | undefined;
-	const is = (want: { registry: string; access: string }) =>
-		config?.registry === want.registry && config.access === want.access;
-	return is(PRIVATE_ACCESS) || is(PUBLIC_ACCESS)
+	const isPublic = PUBLIC_PACKAGES.has(name);
+	const want = isPublic ? PUBLIC_ACCESS : PRIVATE_ACCESS;
+	return config?.registry === want.registry && config.access === want.access
 		? []
 		: [
-				`${name}: publishConfig must be { registry: "https://npm.softistx.com", access: "restricted" } (private) or { registry: "https://registry.npmjs.org", access: "public" } (public)`,
+				isPublic
+					? `${name}: publishConfig must be { registry: "https://registry.npmjs.org", access: "public" } (this package is public on npmjs)`
+					: `${name}: publishConfig must be { registry: "https://npm.softistx.com", access: "restricted" } (this package is private)`,
 			];
 }
 

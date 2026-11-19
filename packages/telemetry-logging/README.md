@@ -1,7 +1,7 @@
 # @softistx/telemetry-logging
 
 The [winston](https://www.npmjs.com/package/winston) bridge for
-[`@softistx/telemetry`](https://github.com/orgs/softistx/packages/npm/package/telemetry), in both
+[`@softistx/telemetry`](https://www.npmjs.com/package/@softistx/telemetry), in both
 directions — and never both at once on the same logger.
 
 ```sh

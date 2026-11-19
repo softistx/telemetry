@@ -1,6 +1,6 @@
 # @softistx/telemetry-otlp
 
-Logs and traces from [`@softistx/telemetry`](https://github.com/orgs/softistx/packages/npm/package/telemetry)
+Logs and traces from [`@softistx/telemetry`](https://www.npmjs.com/package/@softistx/telemetry)
 to any OpenTelemetry collector, as OTLP/HTTP JSON — over `fetch`, with no
 OpenTelemetry SDK.
 
