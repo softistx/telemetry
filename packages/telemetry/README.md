@@ -17,7 +17,7 @@ Logs written inside it carry its `traceId` and `spanId` without being told. A
 `traceparent` header is read on the way in and written on the way out, so the
 trace continues across services. Signals are handed to a pipeline that never
 blocks the caller and never throws at it, and exporters ship them: the console,
-a file, [OTLP](https://github.com/orgs/softistx/packages/npm/package/telemetry-otlp), MongoDB.
+a file, [OTLP](https://www.npmjs.com/package/@softistx/telemetry-otlp), MongoDB.
 
 It is the TypeScript counterpart of `stx-telemetry` on the JVM, and shares its
 vocabulary exactly: the same severities, span kinds, statuses, `traceparent`
@@ -585,6 +585,7 @@ const operation = startSpan('graphql.subscription', {
   attributes: { 'graphql.operation.name': name },
 });
 
+// `subscribe`, `send` and `signal` stand for your own GraphQL, transport and abort code
 // code that should see the span as its parent runs through `run`
 const source = operation.run(() => subscribe(schema, document));
 
@@ -606,6 +607,7 @@ what `fn` returns and lets what it throws through.
 ```ts
 import { spanSync } from '@softistx/telemetry';
 
+// `info` is a GraphQL resolver's info argument, `parent` the object being resolved
 const resolve = (parent, args, ctx, info) =>
   spanSync(`${info.parentType.name}.${info.fieldName}`, { attributes: { field: info.fieldName } }, () =>
     parent[info.fieldName]);
