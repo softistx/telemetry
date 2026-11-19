@@ -27,7 +27,7 @@
     },
     "packages/telemetry-hono": {
       "name": "@softistx/telemetry-hono",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@softistx/telemetry": "workspace:^",
       },
@@ -46,12 +46,12 @@
     },
     "packages/telemetry-httpyz": {
       "name": "@softistx/telemetry-httpyz",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@softistx/telemetry": "workspace:^",
       },
       "devDependencies": {
-        "@softistx/httpyz": "0.6.0",
+        "@softistx/httpyz": "0.6.1",
         "@types/bun": "^1.4.2",
       },
       "peerDependencies": {
@@ -65,7 +65,7 @@
     },
     "packages/telemetry-logging": {
       "name": "@softistx/telemetry-logging",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@softistx/telemetry": "workspace:^",
       },
@@ -85,7 +85,7 @@
     },
     "packages/telemetry-mongo": {
       "name": "@softistx/telemetry-mongo",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@softistx/telemetry": "workspace:^",
       },
@@ -196,7 +196,7 @@
 
     "@so-ric/colorspace": ["@so-ric/colorspace@1.1.6", "", { "dependencies": { "color": "^5.0.2", "text-hex": "1.0.x" } }, "sha512-/KiKkpHNOBgkFJwu9sh48LkHSMYGyuTcSFK/qMBdnOAlrRJzRSXAOFB5qwzaVQuDl8wAvHVMkaASQDReTahxuw=="],
 
-    "@softistx/httpyz": ["@softistx/httpyz@0.6.0", "https://npm.softistx.com/@softistx/httpyz/-/httpyz-0.6.0.tgz", { "peerDependencies": { "typescript": "^6.0.3 || ^7.0.0" } }, "sha512-e+Jt+BUrK7ICgEzEcz+Jwm+kBqaRhJUiHbHkrcQjESD3Wy0guGBuwO0WsShGdxHtAahb5lkeWoCisBfRp26sJQ=="],
+    "@softistx/httpyz": ["@softistx/httpyz@0.6.1", "", { "peerDependencies": { "typescript": "^6.0.3 || ^7.0.0" } }, "sha512-rGEJ1z5V0rgc7jceZkO3NoGtJdR8+675NhBr7t9WeN4hKPfBtpEJ/fa+gzR1w8knT2DVQ0U5Tfc8UXp/+sg5Aw=="],
 
     "@softistx/telemetry": ["@softistx/telemetry@workspace:packages/telemetry"],
 

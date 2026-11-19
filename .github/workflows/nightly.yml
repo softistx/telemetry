@@ -35,9 +35,6 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup
         uses: ./.github/actions/setup
-        with:
-          # Temporary, until softistx/nxgt-http#196 (read-only install of @softistx/httpyz).
-          token: ${{ secrets.NPM_REGISTRY_TOKEN }}
       - name: Build packages
         run: bun run build
       - name: Type checking
@@ -51,9 +48,6 @@ jobs:
         run: bun run test
       - name: Verify the built artifacts load
         run: bun run verify:artifacts
-        env:
-          # Temporary, until softistx/nxgt-http#196 (read-only install of @softistx/httpyz).
-          NPM_REGISTRY_TOKEN: ${{ secrets.NPM_REGISTRY_TOKEN }}
 
   # The job above runs the lockfile's toolchain: the exact versions each
   # package pins as a devDependency, the oldest end of each peer range. This
@@ -72,8 +66,6 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
         with:
-          # Temporary, until softistx/nxgt-http#196 (read-only install of @softistx/httpyz).
-          token: ${{ secrets.NPM_REGISTRY_TOKEN }}
           # It installs versions bun.lock does not hold, so it restores the
           # Bun cache and never writes it.
           save-cache: 'false'
@@ -82,9 +74,6 @@ jobs:
       # ranges, so an install that kept it would test the oldest end again.
       - name: Use the newest peers
         run: bun scripts/newest-peers.ts && rm bun.lock && bun install
-        env:
-          # Temporary, until softistx/nxgt-http#196 (read-only install of @softistx/httpyz).
-          NPM_REGISTRY_TOKEN: ${{ secrets.NPM_REGISTRY_TOKEN }}
       - name: Build packages
         run: bun run build
       - name: Type checking
@@ -100,9 +89,6 @@ jobs:
         run: bun run test
       - name: Verify the built artifacts load
         run: bun run verify:artifacts
-        env:
-          # Temporary, until softistx/nxgt-http#196 (read-only install of @softistx/httpyz).
-          NPM_REGISTRY_TOKEN: ${{ secrets.NPM_REGISTRY_TOKEN }}
 
   # One issue for a red night, opened or updated,
   # and closed by the next green run.
