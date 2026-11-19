@@ -137,14 +137,13 @@ table saying so.
 deliberate.** A required peer would be the stricter guarantee — one copy, and
 therefore one `AsyncLocalStorage` — but `verify:artifacts` refuses a required
 peer on a package that is on no registry, which is exactly where
-`@softistx/telemetry` is until the first release. `workspace:^` publishes as
+`@softistx/telemetry` was before its first release (it is on npmjs now). `workspace:^` publishes as
 `^0.1.0`, so a consumer on any overlapping range resolves to one copy anyway.
 The residual risk is real and worth knowing: a consumer who pins
 `@softistx/telemetry` to a range that stops overlapping gets **two** copies, two
 storages, and `currentSpan()` answering `undefined` inside a span — with no
-error message, because nothing is wrong at the type level. Revisit this once
-the core is published: a required peer is then allowed, and it is the better
-answer.
+error message, because nothing is wrong at the type level. The core is on npmjs now, so a required peer is allowed and is the better
+answer; moving to it is a follow-up issue, not decided here.
 
 - **The core's `dependencies` is empty and stays empty**, and so is its
   `devDependencies` apart from `@types/bun`. [Standard
@@ -349,8 +348,9 @@ opens it and publishes nothing). Merging that PR and tagging publishes to npmjs.
   except on `changeset-release/develop`.
 - **`bun publish`, not `changeset publish`.** `scripts/publish.ts` publishes in
   dependency order and skips versions already on npm, reading an E409
-  "previously staged" as published. It creates the tags and writes the
-  `git-tag` events `changesets/action@v2` reads from `$CHANGESETS_OUTPUT`.
+  "previously staged" as published. It makes no tag: the release owner tags
+  from `develop` (`bunx changeset tag && git push --follow-tags`) before the
+  publish run.
 - **Every package publishes to npmjs only, from `publish.yml` only** (org secret
   `NPM_TOKEN`; no `environment`, no local publish, no other registry): on a tag
   (`v*`, `**@*`), a published release or `workflow_dispatch`, it runs
@@ -361,12 +361,15 @@ opens it and publishes nothing). Merging that PR and tagging publishes to npmjs.
   (`bunx changeset tag && git push --follow-tags`), then check each version
   (`npm view @softistx/<pkg>@<v>`).
 - **Install configuration lives in `bunfig.toml`, never in `.npmrc`, and is
-  temporary.** Consumers install every package with a plain `bun add`. This
-  repository's own install still maps the `@softistx` scope to
-  `https://npm.softistx.com/` (`$NPM_REGISTRY_TOKEN`, read-only, the `token`
-  input of `.github/actions/setup`) only because its dev dependency
-  `@softistx/httpyz` is not on npmjs yet. Remove `bunfig.toml`, the `token`
-  input and the `NPM_REGISTRY_TOKEN` lines once it is. Nothing publishes there.
+  temporary, until softistx/nxgt-http#196.** Consumers install every package
+  with a plain `bun add`; `@softistx/telemetry-httpyz` wraps
+  `@softistx/httpyz`, which is not on npmjs yet, and an app keeps its current
+  `@softistx` scope route (npm.softistx.com proxies npmjs) until the switch for
+  every app is announced. This repository's own install maps the `@softistx`
+  scope to `https://npm.softistx.com/` (`$NPM_REGISTRY_TOKEN`, read-only, the
+  `token` input of `.github/actions/setup`) for its dev dependency
+  `@softistx/httpyz` 0.6.0. Remove `bunfig.toml`, the `token` input and the
+  `NPM_REGISTRY_TOKEN` lines once it is on npmjs. Nothing publishes there.
 - **A broken published version is not unpublished**; publish a fixed one.
   There is no `Deprecate` workflow any more. The old `@nxgt/telemetry*` names
   on npm were deprecated by the owner when the packages moved.
@@ -419,10 +422,10 @@ opens it and publishes nothing). Merging that PR and tagging publishes to npmjs.
 
 ## Known state
 
-`bun run test` is **594 pass, 0 fail**: `@softistx/telemetry` 257,
+`bun run test` is **654 pass, 0 fail**: `@softistx/telemetry` 257,
 `@softistx/telemetry-otlp` 72, `@softistx/telemetry-hono` 44,
 `@softistx/telemetry-httpyz` 40, `@softistx/telemetry-mongo` 67,
-`@softistx/telemetry-logging` 62, scripts 52. It runs one process per package, then
+`@softistx/telemetry-logging` 62, scripts 112. It runs one process per package, then
 the scripts' specs. Treat any failure as yours.
 
 `@softistx/telemetry-mongo`'s specs run against a **real mongod**, downloaded once by
@@ -443,4 +446,4 @@ exporter, its TTL retention, and command-monitoring spans.
 `@softistx/telemetry-logging` is complete: the format, the transport, the exporter
 and the guard against wiring both halves at one logger. Every package of the
 effort is written; what is left on the `feat/telemetry` integration branch is
-the documentation slice and the end-to-end. Nothing has been published yet.
+the documentation slice and the end-to-end.

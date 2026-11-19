@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      # Temporary: the install reads @softistx/httpyz (dev dependency, not on
+      # Temporary, until softistx/nxgt-http#196: the install reads @softistx/httpyz (dev dependency, not on
       # npmjs yet) from npm.softistx.com, read-only.
       - name: Setup
         uses: ./.github/actions/setup

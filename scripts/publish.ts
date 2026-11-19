@@ -13,13 +13,9 @@
  * `changeset version` still does the versioning and the changelogs — it is
  * pure bookkeeping and touches no registry. Only the publish step is ours.
  *
- * Output format: every published package prints `New tag: <name>@<version>`
- * (what `changesets/action@v1` parsed) and, when `$CHANGESETS_OUTPUT` is set,
- * appends one NDJSON `git-tag` event for `@v2`. Do not drop either without
- * checking the action version in `.github/workflows/publish.yml`. The action
- * then pushes that tag, so it has to *exist*. `changeset publish` creates it;
- * announcing one without creating it fails the release after every package is
- * already on the registry, which is the worst place to fail.
+ * Tags are not made here: the release owner tags from `develop` with
+ * `bunx changeset tag && git push --follow-tags` before this runs (the tag
+ * triggers `publish.yml`).
  *
  * One registry: every package is public on npmjs (`publishConfig` is
  * `{ registry: "https://registry.npmjs.org", access: "public" }`) and goes
@@ -32,7 +28,6 @@
  */
 
 import {
-	appendFile,
 	mkdtemp,
 	readFile,
 	rm as removePath,
@@ -49,24 +44,6 @@ import {
 	publishFlags,
 	type Registry,
 } from './publish/registries';
-
-/** One NDJSON event `changesets/action@v2` reads from `$CHANGESETS_OUTPUT`. */
-export function changesetsGitTagEvent(
-	packageName: string,
-	tag: string,
-): string {
-	return `${JSON.stringify({ type: 'git-tag', tag, packageName })}\n`;
-}
-
-export async function appendChangesetsOutput(
-	outputPath: string,
-	packageName: string,
-	tag: string,
-): Promise<void> {
-	await appendFile(outputPath, changesetsGitTagEvent(packageName, tag));
-}
-
-const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 
 /**
  * `bun publish` to npmjs. The scope's url and token come from a throwaway
@@ -156,27 +133,6 @@ export async function publishPackage(
 	return { published: false, failed: true };
 }
 
-/**
- * `changesets/action` pushes this tag straight after, so create it here the
- * way `changeset publish` would. `--force` because a re-run after a partial
- * failure must not stop on a tag it already made.
- */
-async function tagVersion(pkg: Pkg): Promise<void> {
-	const tag = `${pkg.name}@${pkg.version}`;
-	const tagged = await $`git tag --force ${tag}`.cwd(ROOT).quiet().nothrow();
-	if (tagged.exitCode !== 0) {
-		console.error(`  warning   could not tag ${tag}`);
-		console.error(`            ${tagged.stderr.toString().trim()}`);
-	}
-	// v1 parsed this stdout line; keep it so a leftover runner still
-	// creates GitHub releases. v2 reads `$CHANGESETS_OUTPUT` instead.
-	console.log(`New tag: ${tag}`);
-	const changesetsOutput = process.env.CHANGESETS_OUTPUT;
-	if (changesetsOutput) {
-		await appendChangesetsOutput(changesetsOutput, pkg.name, tag);
-	}
-}
-
 async function main(): Promise<void> {
 	const packages = inDependencyOrder(await readPackages());
 	let published = 0;
@@ -185,10 +141,7 @@ async function main(): Promise<void> {
 	for (const pkg of packages) {
 		const outcome = await publishPackage(pkg);
 		if (outcome.failed) failed++;
-		if (outcome.published) {
-			published++;
-			await tagVersion(pkg);
-		}
+		if (outcome.published) published++;
 	}
 
 	console.log(

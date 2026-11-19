@@ -41,12 +41,14 @@ jobs:
         run: |
           git fetch origin develop
           git merge-base --is-ancestor "$GITHUB_SHA" origin/develop
-      # Temporary: the install reads the dev dependency @softistx/httpyz, not on
+      # Temporary, until softistx/nxgt-http#196: the install reads the dev dependency @softistx/httpyz, not on
       # npmjs yet, from npm.softistx.com (read-only). Drop the token once it is.
       - name: Setup
         uses: ./.github/actions/setup
         with:
           token: ${{ secrets.NPM_REGISTRY_TOKEN }}
+          # The post-setup cache save hangs and shows a good publish as cancelled.
+          save-cache: 'false'
       # Builds, checks the artifacts, then scripts/publish.ts.
       - name: Publish
         run: bun run changeset:publish

@@ -8,6 +8,8 @@ makes a trace a trace.
 bun add @softistx/telemetry @softistx/telemetry-httpyz @softistx/httpyz
 ```
 
+`@softistx/httpyz` is not on npmjs yet (softistx/nxgt-http#196). An app keeps its current `@softistx` scope route (npm.softistx.com proxies npmjs) until the switch for every app is announced.
+
 ```ts
 import { createHttpClient } from '@softistx/httpyz';
 import { tracing } from '@softistx/telemetry-httpyz';
