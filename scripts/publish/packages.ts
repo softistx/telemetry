@@ -7,32 +7,7 @@ export type Pkg = {
 	version: string;
 	dir: string;
 	deps: Set<string>;
-	/** `publishConfig.registry` of the manifest. */
-	registry?: string;
 };
-
-export type Only = 'npmjs' | 'private';
-
-/** `--only=npmjs|private`, required: the two workflows hold different tokens, so each publishes its own packages. */
-export function parseOnly(argv: readonly string[]): Only {
-	const value = argv
-		.find((a) => a.startsWith('--only='))
-		?.slice('--only='.length);
-	if (value === 'npmjs' || value === 'private') return value;
-	throw new Error(
-		`--only=npmjs or --only=private is required, got ${value === undefined ? 'nothing' : `"${value}"`}`,
-	);
-}
-
-/** The packages that go to npmjs (`publishConfig.registry` is npmjs) or to the private registries. */
-export function packagesFor<T extends Pick<Pkg, 'registry'>>(
-	pkgs: readonly T[],
-	only: Only,
-): T[] {
-	return pkgs.filter(
-		(p) => (p.registry === 'https://registry.npmjs.org') === (only === 'npmjs'),
-	);
-}
 
 export async function readPackages(): Promise<Pkg[]> {
 	const pkgs: Pkg[] = [];
@@ -52,7 +27,6 @@ export async function readPackages(): Promise<Pkg[]> {
 			version: m.version,
 			dir: join(ROOT, rel.replace(/\/package\.json$/, '')),
 			deps,
-			registry: m.publishConfig?.registry,
 		});
 	}
 	return pkgs;

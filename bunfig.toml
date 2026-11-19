@@ -1,12 +1,11 @@
 # Bun is the package manager here, so registry configuration lives in bunfig,
 # not in a .npmrc, which this repository does not commit.
 #
-# @softistx/* come from the self-hosted registry https://npm.softistx.com, which
-# demands a token to install: `$NPM_REGISTRY_TOKEN` is read from the
-# environment and never committed (exported by ~/.zshenv locally, the org
-# secret NPM_REGISTRY_TOKEN in CI). GitHub Packages still receives every
-# version for 30 days (scripts/publish.ts), but nothing installs from it.
-# @nxgt/* and @alxia/* (other repositories, not moved yet) still come from
-# npmjs and need nothing.
+# Every @softistx package is public on npmjs and installs with no setup.
+# Temporary, until softistx/nxgt-http#196: the dev dependency @softistx/httpyz is not on npmjs yet, so this
+# repository's own install reads the @softistx scope from npm.softistx.com
+# (read-only, `$NPM_REGISTRY_TOKEN` from the environment, never committed).
+# Delete this file, the `token` input of .github/actions/setup and the
+# NPM_REGISTRY_TOKEN lines of the workflows once httpyz is on npmjs.
 [install.scopes]
 "@softistx" = { url = "https://npm.softistx.com/", token = "$NPM_REGISTRY_TOKEN" }

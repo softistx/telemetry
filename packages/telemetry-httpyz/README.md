@@ -1,12 +1,14 @@
 # @softistx/telemetry-httpyz
 
-One client span per [`@softistx/httpyz`](https://npm.softistx.com/-/web/detail/@softistx/httpyz)
+One client span per `@softistx/httpyz`
 request, with the current `traceparent` on the way out — which is the half that
 makes a trace a trace.
 
 ```sh
 bun add @softistx/telemetry @softistx/telemetry-httpyz @softistx/httpyz
 ```
+
+`@softistx/httpyz` is not on npmjs yet (softistx/nxgt-http#196). An app keeps its current `@softistx` scope route (npm.softistx.com proxies npmjs) until the switch for every app is announced.
 
 ```ts
 import { createHttpClient } from '@softistx/httpyz';

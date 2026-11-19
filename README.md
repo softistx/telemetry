@@ -6,10 +6,10 @@ Logs and traces for a TypeScript service, without an OpenTelemetry SDK.
 | --- | --- | --- |
 | [`@softistx/telemetry`](packages/telemetry) | the core: `createTelemetry`, `span`, `continuing`, a logger whose events are declared rather than stringified, W3C `traceparent` propagation over `AsyncLocalStorage`, sampling decided once by the root, and a pipeline that never blocks the caller. No runtime dependency | [npm](https://www.npmjs.com/package/@softistx/telemetry) |
 | [`@softistx/telemetry-otlp`](packages/telemetry-otlp) | an OTLP/HTTP exporter, JSON over `fetch`, with retry and gzip. Any collector that speaks OTLP takes it | [npm](https://www.npmjs.com/package/@softistx/telemetry-otlp) |
-| [`@softistx/telemetry-hono`](packages/telemetry-hono) | a Hono middleware: one span per request, wrapping the handler, `traceparent` in and out, `http.route` after routing | [npm.softistx.com](https://npm.softistx.com/-/web/detail/@softistx/telemetry-hono) |
-| [`@softistx/telemetry-httpyz`](packages/telemetry-httpyz) | the other half: a client span per outgoing call, with the current `traceparent` injected | [npm.softistx.com](https://npm.softistx.com/-/web/detail/@softistx/telemetry-httpyz) |
-| [`@softistx/telemetry-mongo`](packages/telemetry-mongo) | signals stored in MongoDB behind a TTL index, and command-level spans from the driver's own monitoring | [npm.softistx.com](https://npm.softistx.com/-/web/detail/@softistx/telemetry-mongo) |
-| [`@softistx/telemetry-logging`](packages/telemetry-logging) | the winston bridge, in both directions: existing log lines gain `traceId`, or telemetry is written through a winston you already have | [npm.softistx.com](https://npm.softistx.com/-/web/detail/@softistx/telemetry-logging) |
+| [`@softistx/telemetry-hono`](packages/telemetry-hono) | a Hono middleware: one span per request, wrapping the handler, `traceparent` in and out, `http.route` after routing | [npm](https://www.npmjs.com/package/@softistx/telemetry-hono) |
+| [`@softistx/telemetry-httpyz`](packages/telemetry-httpyz) | the other half: a client span per outgoing call, with the current `traceparent` injected | [npm](https://www.npmjs.com/package/@softistx/telemetry-httpyz) |
+| [`@softistx/telemetry-mongo`](packages/telemetry-mongo) | signals stored in MongoDB behind a TTL index, and command-level spans from the driver's own monitoring | [npm](https://www.npmjs.com/package/@softistx/telemetry-mongo) |
+| [`@softistx/telemetry-logging`](packages/telemetry-logging) | the winston bridge, in both directions: existing log lines gain `traceId`, or telemetry is written through a winston you already have | [npm](https://www.npmjs.com/package/@softistx/telemetry-logging) |
 
 Each package's README shows how to use it, then documents every
 function, class and type it exports in its **API** section.
@@ -22,20 +22,10 @@ events, sampling, exporters, the pipeline — with a short example for each.
 
 ## Installing
 
-`@softistx/telemetry` and `@softistx/telemetry-otlp` are public on npm. They
-install with no registry setup:
+Every package is public on npm and installs with a plain `bun add`. `@softistx/httpyz`, which `-httpyz` wraps, is not on npmjs yet (softistx/nxgt-http#196): an app keeps its current `@softistx` scope route (npm.softistx.com proxies npmjs) until the switch for every app is announced.
 
 ```sh
 bun add @softistx/telemetry @softistx/telemetry-otlp
-```
-
-The other packages in this table (`-hono`, `-httpyz`, `-mongo`, `-logging`)
-are private, on the self-hosted registry npm.softistx.com: map the scope in
-`bunfig.toml` and export `NPM_REGISTRY_TOKEN`.
-
-```toml
-[install.scopes]
-"@softistx" = { url = "https://npm.softistx.com/", token = "$NPM_REGISTRY_TOKEN" }
 ```
 
 ## Usage
@@ -44,7 +34,6 @@ A Hono service that exports to an OpenTelemetry collector, calls another
 service, reads MongoDB and keeps its existing winston logger:
 
 ```sh
-# -hono, -httpyz, -mongo and -logging are private: they need the registry setup above
 bun add @softistx/telemetry @softistx/telemetry-otlp @softistx/telemetry-hono \
   @softistx/telemetry-httpyz @softistx/telemetry-mongo @softistx/telemetry-logging
 ```
@@ -130,7 +119,7 @@ you do not use.
 
 ## Development
 
-Bun 1.4.2.
+Bun 1.4.2. `bun install` needs `NPM_REGISTRY_TOKEN` (read-only, npm.softistx.com) for the dev dependency `@softistx/httpyz` 0.6.0, which is not on npmjs yet (temporary, until softistx/nxgt-http#196; see `bunfig.toml`).
 
 ```sh
 bun install
@@ -142,10 +131,8 @@ bun run verify:artifacts
 ```
 
 A change under `packages/` needs a changeset (`bun changeset`). Merging to
-`develop` opens a "Version packages" PR, and merging that PR publishes the four
-private packages. The two public ones (`@softistx/telemetry`,
-`@softistx/telemetry-otlp`) publish to npmjs from a tag, through `publish.yml`
-(`bun run changeset:publish:npm`), and are mirrored to npm.softistx.com.
+`develop` opens a "Version packages" PR; merging it and tagging publishes
+every package to npmjs, through `publish.yml` (`bun run changeset:publish`).
 [AGENTS.md](AGENTS.md) explains why each of these steps exists.
 
 ## License

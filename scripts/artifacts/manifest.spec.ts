@@ -71,49 +71,33 @@ describe('manifestShapeProblems', () => {
 });
 
 describe('accessProblems', () => {
-	const privateConfig = {
-		registry: 'https://npm.softistx.com',
-		access: 'restricted',
-	};
 	const publicConfig = {
 		registry: 'https://registry.npmjs.org',
 		access: 'public',
 	};
 
-	test('accepts the private config on a private package', () => {
-		expect(
-			accessProblems({
-				name: '@softistx/telemetry-hono',
-				publishConfig: privateConfig,
-			}),
-		).toEqual([]);
-	});
-
-	test('accepts the public config on the two public packages', () => {
-		for (const name of ['@softistx/telemetry', '@softistx/telemetry-otlp']) {
+	test('accepts the public npmjs config on every package', () => {
+		for (const name of [
+			'@softistx/telemetry',
+			'@softistx/telemetry-otlp',
+			'@softistx/telemetry-hono',
+			'@softistx/telemetry-mongo',
+		]) {
 			expect(accessProblems({ name, publishConfig: publicConfig })).toEqual([]);
 		}
 	});
 
-	test('refuses the public config on a private package', () => {
+	test('refuses the self-hosted registry', () => {
 		expect(
 			accessProblems({
 				name: '@softistx/telemetry-mongo',
-				publishConfig: publicConfig,
+				publishConfig: {
+					registry: 'https://npm.softistx.com',
+					access: 'restricted',
+				},
 			}),
 		).toEqual([
-			'@softistx/telemetry-mongo: publishConfig must be { registry: "https://npm.softistx.com", access: "restricted" } (this package is private)',
-		]);
-	});
-
-	test('refuses the private config on a public package', () => {
-		expect(
-			accessProblems({
-				name: '@softistx/telemetry-otlp',
-				publishConfig: privateConfig,
-			}),
-		).toEqual([
-			'@softistx/telemetry-otlp: publishConfig must be { registry: "https://registry.npmjs.org", access: "public" } (this package is public on npmjs)',
+			'@softistx/telemetry-mongo: publishConfig must be { registry: "https://registry.npmjs.org", access: "public" } (every package is public on npmjs)',
 		]);
 	});
 
@@ -121,7 +105,6 @@ describe('accessProblems', () => {
 		expect(accessProblems({ name: '@softistx/telemetry-hono' })).toHaveLength(
 			1,
 		);
-		expect(accessProblems({ name: '@softistx/telemetry' })).toHaveLength(1);
 	});
 
 	test('refuses npmjs with restricted access', () => {

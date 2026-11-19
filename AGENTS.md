@@ -4,7 +4,7 @@ Instructions for any coding agent working in `nxgt-telemetry`.
 
 ## What this repository is
 
-The `@softistx/*` packages for observability, published privately to the self-hosted registry npm.softistx.com, and for 30 days from 2026-11-14 to GitHub Packages as well, except `@softistx/telemetry` and `@softistx/telemetry-otlp`, which are public on npmjs and mirrored to npm.softistx.com (softistx/nxgt-telemetry#43; they were `@nxgt/*` on npm until 2026-11-05):
+The `@softistx/*` packages for observability, all public on npmjs (registry.npmjs.org only, through `publish.yml`; owner, 2026-11-19: npm.softistx.com, GitHub Packages and dual publishing are dropped; `@softistx/telemetry` and `-otlp` were `@nxgt/*` on npm until 2026-11-05):
 
 | package | what it is |
 | --- | --- |
@@ -137,14 +137,13 @@ table saying so.
 deliberate.** A required peer would be the stricter guarantee — one copy, and
 therefore one `AsyncLocalStorage` — but `verify:artifacts` refuses a required
 peer on a package that is on no registry, which is exactly where
-`@softistx/telemetry` is until the first release. `workspace:^` publishes as
+`@softistx/telemetry` was before its first release (it is on npmjs now). `workspace:^` publishes as
 `^0.1.0`, so a consumer on any overlapping range resolves to one copy anyway.
 The residual risk is real and worth knowing: a consumer who pins
 `@softistx/telemetry` to a range that stops overlapping gets **two** copies, two
 storages, and `currentSpan()` answering `undefined` inside a span — with no
-error message, because nothing is wrong at the type level. Revisit this once
-the core is published: a required peer is then allowed, and it is the better
-answer.
+error message, because nothing is wrong at the type level. The core is on npmjs now, so a required peer is allowed and is the better
+answer; moving to it is a follow-up, softistx/nxgt-telemetry#57, not decided here.
 
 - **The core's `dependencies` is empty and stays empty**, and so is its
   `devDependencies` apart from `@types/bun`. [Standard
@@ -256,7 +255,7 @@ key in `exports`.
     folder, or a `.spec.*`, `.test.*` or `.fixtures.*` file; a `test/` folder is
     not matched),
     and a package whose `publishConfig` is not exactly
-    `{ registry: "https://npm.softistx.com", access: "restricted" }`
+    `{ registry: "https://registry.npmjs.org", access: "public" }`
     (`scripts/publish.ts` runs `bun publish`, which never reads the changeset
     config's `access`).
   - `load.ts` imports every subpath in `exports` and runs every declared bin
@@ -275,7 +274,7 @@ key in `exports`.
     `test/declarations/` folder yet, so this stage has nothing to compile**; a
     builder whose type an app exports gets a case there.
 
-  `registry.ts` asks npm whether a peer exists (a private `@softistx` peer is on a private registry, so it answers no; only an optional peer may be private). `changeset:publish` runs all of
+  `registry.ts` asks npm whether a peer exists (a required peer must be on npmjs). `changeset:publish` runs all of
   it, so a release cannot skip it. On the first run here every stage passed with
   no package change: the checks found no real problem.
 - **`bun pm pack` resolves `workspace:^` from `bun.lock`, not from the
@@ -342,44 +341,35 @@ key in `exports`.
 ## Releasing
 
 Changesets, with independent versions. `bun changeset` describes a change.
-Merging to `develop` opens a "Version packages" PR, and merging that PR
-publishes to npm.softistx.com and GitHub Packages.
+Merging to `develop` opens a "Version packages" PR (`release.yml`, which only
+opens it and publishes nothing). Merging that PR and tagging publishes to npmjs.
 
 - **A change under `packages/` needs a changeset.** CI runs `changeset:status`,
   except on `changeset-release/develop`.
 - **`bun publish`, not `changeset publish`.** `scripts/publish.ts` publishes in
-  dependency order and skips versions already on the registry. It writes the
-  `git-tag` events `changesets/action@v2` reads from `$CHANGESETS_OUTPUT`.
-- **Registry configuration lives in `bunfig.toml`, never in `.npmrc`.**
-  The `@softistx` scope maps to `https://npm.softistx.com/` with
-  `$NPM_REGISTRY_TOKEN` (exported by `~/.zshenv` locally; the org secret
-  `NPM_REGISTRY_TOKEN` in CI, which composite actions cannot read, so the job
-  passes it as the `token` input of `.github/actions/setup`). Publishing is
-  dual for 30 days from 2026-11-14 (SteveGT96/nxgt-docker#58):
-  `scripts/publish.ts` publishes each version to npm.softistx.com
-  (`$NPM_REGISTRY_PUBLISH_TOKEN`, the primary, named by `publishConfig`) and to
-  GitHub Packages (`$GITHUB_TOKEN`, `packages: write`), each with a throwaway
-  bunfig, and skips a version a registry already holds. A version on one
-  registry only counts as failed, and a re-run finishes the other. There is no
-  `NPM_TOKEN` and no `npm` environment. The script treats a 404 as "not
-  published" and a 401 or 403 as an error. After a publish, check each version
-  on both (`npm view @softistx/<pkg>@<v> --registry https://npm.softistx.com`).
-- **The two public packages publish from `publish.yml` only** (npmjs, org
-  secret `NPM_TOKEN`, then mirrored to npm.softistx.com with the org secret
-  `NPM_REGISTRY_PUBLISH_TOKEN`, passed as env; no `environment`, no local publish): on a tag (`v*`,
-  `**@*`), a published release or `workflow_dispatch`, it runs
-  `bun run changeset:publish:npm` (build, `verify:artifacts`,
-  `scripts/publish.ts --only=npmjs`), which publishes each package to npmjs
-  and then mirrors it to npm.softistx.com (consumers route the whole
-  `@softistx` scope there, so a package only on npmjs "failed to resolve";
-  softistx/nxgt-telemetry#51), skipping a version already on either registry
-  and reading an E409 "previously staged" as published. The registries of an
-  npmjs package are `[npmjs, npm.softistx.com]` (`registriesFor`). `release.yml`'s
-  `changeset:publish` is `--only=private`: it never touches them. After the
-  Version PR merges, tag from an up-to-date `develop`
-  (`bunx changeset tag && git push --follow-tags`). Internal consumers keep
-  the `@softistx` scope on npm.softistx.com, which now holds both names itself.
-  After a publish, check each version on both registries.
+  dependency order and skips versions already on npm, reading an E409
+  "previously staged" as published. It makes no tag: the release owner tags
+  from `develop` (`bunx changeset tag && git push --follow-tags`) before the
+  publish run.
+- **Every package publishes to npmjs only, from `publish.yml` only** (org secret
+  `NPM_TOKEN`; no `environment`, no local publish, no other registry): on a tag
+  (`v*`, `**@*`), a published release or `workflow_dispatch`, it runs
+  `bun run changeset:publish` (build, `verify:artifacts`, `scripts/publish.ts`),
+  which publishes each package with a throwaway bunfig that holds the token. A
+  401 or 403 is an error, a 404 means "not published". After the Version PR
+  merges, tag from an up-to-date `develop`
+  (`bunx changeset tag && git push --follow-tags`), then check each version
+  (`npm view @softistx/<pkg>@<v>`).
+- **Install configuration lives in `bunfig.toml`, never in `.npmrc`, and is
+  temporary, until softistx/nxgt-http#196.** Consumers install every package
+  with a plain `bun add`; `@softistx/telemetry-httpyz` wraps
+  `@softistx/httpyz`, which is not on npmjs yet, and an app keeps its current
+  `@softistx` scope route (npm.softistx.com proxies npmjs) until the switch for
+  every app is announced. This repository's own install maps the `@softistx`
+  scope to `https://npm.softistx.com/` (`$NPM_REGISTRY_TOKEN`, read-only, the
+  `token` input of `.github/actions/setup`) for its dev dependency
+  `@softistx/httpyz` 0.6.0. Remove `bunfig.toml`, the `token` input and the
+  `NPM_REGISTRY_TOKEN` lines once it is on npmjs. Nothing publishes there.
 - **A broken published version is not unpublished**; publish a fixed one.
   There is no `Deprecate` workflow any more. The old `@nxgt/telemetry*` names
   on npm were deprecated by the owner when the packages moved.
@@ -394,7 +384,7 @@ publishes to npm.softistx.com and GitHub Packages.
   spans have no parent.
 - **`typescript` is an optional peer, `^6.0.3 || ^7.0.0`, in every package**, as in nxgt-data (nxgt-core and nxgt-http follow);
   do not change it in one package alone.
-- **Every package is private** (npm.softistx.com, `access: "restricted"`), like the repository, **except `@softistx/telemetry` and `@softistx/telemetry-otlp`**, public on npmjs (`publishConfig` `{ registry: "https://registry.npmjs.org", access: "public" }`; the code stays private). Never `private: true`, which would stop it publishing.
+- **Every package is public on npmjs** (`publishConfig` `{ registry: "https://registry.npmjs.org", access: "public" }`, checked by `verify:artifacts`). Never `private: true`, which would stop it publishing.
 - **Every package is MIT**, with `LICENSE` in its `files` and a copy of the root
   `LICENSE` in its directory. A new package copies it.
 
@@ -403,7 +393,7 @@ publishes to npm.softistx.com and GitHub Packages.
 | Kept twice | Why |
 | --- | --- |
 | `LICENSE`, at the root and in each `packages/*/` | npm ships only the `LICENSE` in the package's own directory. `verify:artifacts` fails a tarball without one. Change them all together |
-| `build.ts`, `scripts/`, `.github/`, `biome.json`, `bunfig.toml`, `tsconfig.base.json` | copied from nxgt-data, not shared: each repository releases on its own. Change both when the reason applies to both. `scripts/newest-peers.ts` and its spec, with the "Newest peers" job in `nightly.yml`, are byte copies of nxgt-data's (the job's `timeout-minutes` and cache steps are this repository's own). `scripts/artifacts/` (every module and spec, as measured on 2026-10-06; nxgt-di's `install.ts` alone differs from nxgt-data's), `scripts/verify-artifacts.ts`, `scripts/tsconfig.json` are nxgt-data's byte for byte (until the other repositories switch to npm.softistx.com too (SteveGT96/nxgt-docker#58), `scripts/publish.ts`, `scripts/artifacts/manifest.ts` and `spec`, `registry.ts`, `bunfig.toml` and the registry lines of `.github/` differ: dual publish to npm.softistx.com and GitHub Packages until 2026-12-14) (`imports.ts`, `imports.spec.ts`, `declarations.ts` and `declarations.spec.ts` are the converged undeclared-import check, softistx/nxgt-data#192; the comment in `scripts/tsconfig.json` saying the scripts "come from nxgt-http as they are" is nxgt-data's wording and refers to nxgt-data; left as is), and `scripts/workspace.ts` is not here at all; the only differences are the temp-directory prefix in `verify-artifacts.ts` (`nxgt-telemetry-verify-`) and the root `tsconfig.base.json`, which is telemetry's (it keeps `allowJs` and the decorator options). `types.ts`, `resolve-types.ts` and their specs, the check that each `.d.ts` import's types reach a consumer, are byte copies too (softistx/nxgt-data#195), held in all six (nxgt-data, nxgt-janus, nxgt-core, nxgt-http, nxgt-telemetry, nxgt-di), with `imports.ts`, which exports `RUNTIME_FIELDS` and `isRuntime` for it. A check added to nxgt-data's `scripts/artifacts/` belongs here |
+| `build.ts`, `scripts/`, `.github/`, `biome.json`, `bunfig.toml`, `tsconfig.base.json` | copied from nxgt-data, not shared: each repository releases on its own. Change both when the reason applies to both. `scripts/newest-peers.ts` and its spec, with the "Newest peers" job in `nightly.yml`, are byte copies of nxgt-data's (the job's `timeout-minutes` and cache steps are this repository's own). `scripts/artifacts/` (every module and spec, as measured on 2026-10-06; nxgt-di's `install.ts` alone differs from nxgt-data's), `scripts/verify-artifacts.ts`, `scripts/tsconfig.json` are nxgt-data's byte for byte (`scripts/publish.ts`, `scripts/artifacts/manifest.ts` and `spec`, `registry.ts`, `bunfig.toml` and the registry lines of `.github/` may differ from nxgt-data's: npmjs only here) (`imports.ts`, `imports.spec.ts`, `declarations.ts` and `declarations.spec.ts` are the converged undeclared-import check, softistx/nxgt-data#192; the comment in `scripts/tsconfig.json` saying the scripts "come from nxgt-http as they are" is nxgt-data's wording and refers to nxgt-data; left as is), and `scripts/workspace.ts` is not here at all; the only differences are the temp-directory prefix in `verify-artifacts.ts` (`nxgt-telemetry-verify-`) and the root `tsconfig.base.json`, which is telemetry's (it keeps `allowJs` and the decorator options). `types.ts`, `resolve-types.ts` and their specs, the check that each `.d.ts` import's types reach a consumer, are byte copies too (softistx/nxgt-data#195), held in all six (nxgt-data, nxgt-janus, nxgt-core, nxgt-http, nxgt-telemetry, nxgt-di), with `imports.ts`, which exports `RUNTIME_FIELDS` and `isRuntime` for it. A check added to nxgt-data's `scripts/artifacts/` belongs here |
 | the span-shaped fields an integration builds (`http.request.method`, `url.path`, status mapping) in `-hono` and `-httpyz` | one is a server span and the other a client span, and they disagree where it matters: a client call fails at **400**, a server request at **500**. A shared builder would make each depend on the other's host. **A name they both set must mean the same thing** — `server.address` is the host without its port on both sides, and `server.port` carries it — because a server span and the client span that called it end up on the same dashboard |
 | `SERVER_ADDRESS` and `SERVER_PORT` declared again in `-mongo/src/attributes/db.ts` | it is the same name and the same meaning — the host without its port, and the port beside it — but the constant is three lines and the alternative is `-mongo` importing `-httpyz`, which is the rule above. One integration never imports another. **The meaning is what must stay in step, not the declaration** |
 | the `guarded` hook wrapper, and `always`/`nothing`, in `-hono` and `-httpyz` | twelve lines that touch neither host. Each integration stays installable on its own, and the core has no hooks to justify owning it. Change both when the reason applies to both |
@@ -432,10 +422,10 @@ publishes to npm.softistx.com and GitHub Packages.
 
 ## Known state
 
-`bun run test` is **594 pass, 0 fail**: `@softistx/telemetry` 257,
+`bun run test` is **654 pass, 0 fail**: `@softistx/telemetry` 257,
 `@softistx/telemetry-otlp` 72, `@softistx/telemetry-hono` 44,
 `@softistx/telemetry-httpyz` 40, `@softistx/telemetry-mongo` 67,
-`@softistx/telemetry-logging` 62, scripts 52. It runs one process per package, then
+`@softistx/telemetry-logging` 62, scripts 112. It runs one process per package, then
 the scripts' specs. Treat any failure as yours.
 
 `@softistx/telemetry-mongo`'s specs run against a **real mongod**, downloaded once by
@@ -456,4 +446,4 @@ exporter, its TTL retention, and command-monitoring spans.
 `@softistx/telemetry-logging` is complete: the format, the transport, the exporter
 and the guard against wiring both halves at one logger. Every package of the
 effort is written; what is left on the `feat/telemetry` integration branch is
-the documentation slice and the end-to-end. Nothing has been published yet.
+the documentation slice and the end-to-end.

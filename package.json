@@ -15,8 +15,7 @@
 		"lint": "biome lint",
 		"changeset": "changeset",
 		"changeset:version": "changeset version && bun install",
-		"changeset:publish": "bun run build && bun run verify:artifacts && bun run scripts/publish.ts --only=private",
-		"changeset:publish:npm": "bun run build && bun run verify:artifacts && bun run scripts/publish.ts --only=npmjs",
+		"changeset:publish": "bun run build && bun run verify:artifacts && bun run scripts/publish.ts",
 		"verify:artifacts": "bun run scripts/verify-artifacts.ts",
 		"changeset:status": "changeset status --since=origin/develop"
 	},

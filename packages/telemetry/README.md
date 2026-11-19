@@ -103,8 +103,8 @@ await fetch('https://stock.internal/reserve', {
 ```
 
 With Hono and httpyz, the two integrations do both halves for you:
-[`@softistx/telemetry-hono`](https://npm.softistx.com/-/web/detail/@softistx/telemetry-hono)
-and [`@softistx/telemetry-httpyz`](https://npm.softistx.com/-/web/detail/@softistx/telemetry-httpyz).
+[`@softistx/telemetry-hono`](https://www.npmjs.com/package/@softistx/telemetry-hono)
+and [`@softistx/telemetry-httpyz`](https://www.npmjs.com/package/@softistx/telemetry-httpyz).
 
 **6. Put request-wide facts in scope once**, instead of passing them to every
 log call. [Context](#context)
