@@ -143,7 +143,7 @@ The residual risk is real and worth knowing: a consumer who pins
 `@softistx/telemetry` to a range that stops overlapping gets **two** copies, two
 storages, and `currentSpan()` answering `undefined` inside a span — with no
 error message, because nothing is wrong at the type level. The core is on npmjs now, so a required peer is allowed and is the better
-answer; moving to it is a follow-up issue, not decided here.
+answer; moving to it is a follow-up, softistx/nxgt-telemetry#57, not decided here.
 
 - **The core's `dependencies` is empty and stays empty**, and so is its
   `devDependencies` apart from `@types/bun`. [Standard
