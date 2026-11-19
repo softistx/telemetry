@@ -3,7 +3,7 @@ description: 'Common setup steps for CI jobs'
 
 inputs:
   token:
-    description: 'Token that reads the private @softistx packages (the NPM_REGISTRY_TOKEN secret); a composite action cannot read secrets itself.'
+    description: 'Temporary read-only token for the @softistx dev dependency not on npmjs yet (the NPM_REGISTRY_TOKEN secret); a composite action cannot read secrets itself.'
     required: false
     default: ''
   save-cache:
@@ -40,7 +40,7 @@ runs:
           bun-${{ runner.os }}-
     - name: Install dependencies
       # bunfig.toml reads NPM_REGISTRY_TOKEN for the @softistx scope
-      # (npm.softistx.com, private). A composite action cannot read `secrets`,
+      # (npm.softistx.com, read-only, temporary). A composite action cannot read `secrets`,
       # so the job passes the org secret NPM_REGISTRY_TOKEN in as `token`.
       #
       # No Biome step: ci.yml runs the Biome bun.lock resolved, `bunx biome ci`.

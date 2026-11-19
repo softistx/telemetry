@@ -1,6 +1,6 @@
 # @softistx/telemetry-httpyz
 
-One client span per [`@softistx/httpyz`](https://npm.softistx.com/-/web/detail/@softistx/httpyz)
+One client span per `@softistx/httpyz`
 request, with the current `traceparent` on the way out — which is the half that
 makes a trace a trace.
 

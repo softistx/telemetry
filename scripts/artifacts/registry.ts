@@ -1,8 +1,6 @@
 /**
  * Whether npm's registry knows the package. A network failure answers no.
- * A private @softistx package is on npm.softistx.com, not npm, so it always
- * answers no here: an optional private peer is deliberately left out of the
- * probe install.
+ * A peer on no public registry answers no here: only an optional one may be.
  */
 export async function onRegistry(name: string): Promise<boolean> {
 	const res = await fetch(

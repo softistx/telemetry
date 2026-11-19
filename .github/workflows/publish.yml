@@ -1,16 +1,14 @@
 name: Publish
 
-# The public packages (@softistx/telemetry, @softistx/telemetry-otlp) publish to
-# npmjs here, then are mirrored to npm.softistx.com (consumers route the whole
-# scope there), from a tag. Versions are made locally
+# Every package is public on npmjs and publishes ONLY here, with the org secret
+# NPM_TOKEN, from a tag. Versions are made locally
 # (`bun run changeset:version`, merged as a "Version packages" PR). The release
 # owner then tags from an up-to-date `develop` (`bunx changeset tag &&
-# git push --follow-tags`): a tag `v*` or `<pkg>@<x.y.z>` publishes every public
+# git push --follow-tags`): a tag `v*` or `<pkg>@<x.y.z>` publishes every
 # package whose version is not on npm yet. CI never tags. Several tags of one
 # commit share the sha concurrency group, so the commit publishes once.
-# scripts/publish.ts --only=npmjs skips versions already on npm and treats an
-# E409 "previously staged" as published, on each of the two registries. The
-# private packages stay with release.yml (npm.softistx.com, GitHub Packages).
+# scripts/publish.ts skips versions already on npm and treats an E409
+# "previously staged" as published.
 on:
   push:
     tags: ["v*", "**@*"]
@@ -43,14 +41,14 @@ jobs:
         run: |
           git fetch origin develop
           git merge-base --is-ancestor "$GITHUB_SHA" origin/develop
-      # The install still reads @softistx/httpyz from npm.softistx.com.
+      # Temporary: the install reads the dev dependency @softistx/httpyz, not on
+      # npmjs yet, from npm.softistx.com (read-only). Drop the token once it is.
       - name: Setup
         uses: ./.github/actions/setup
         with:
           token: ${{ secrets.NPM_REGISTRY_TOKEN }}
-      # Builds, checks the artifacts, then scripts/publish.ts --only=npmjs.
+      # Builds, checks the artifacts, then scripts/publish.ts.
       - name: Publish
-        run: bun run changeset:publish:npm
+        run: bun run changeset:publish
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_REGISTRY_PUBLISH_TOKEN: ${{ secrets.NPM_REGISTRY_PUBLISH_TOKEN }}

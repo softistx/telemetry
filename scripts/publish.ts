@@ -16,24 +16,16 @@
  * Output format: every published package prints `New tag: <name>@<version>`
  * (what `changesets/action@v1` parsed) and, when `$CHANGESETS_OUTPUT` is set,
  * appends one NDJSON `git-tag` event for `@v2`. Do not drop either without
- * checking the action version in `.github/workflows/release.yml`. The action
+ * checking the action version in `.github/workflows/publish.yml`. The action
  * then pushes that tag, so it has to *exist*. `changeset publish` creates it;
  * announcing one without creating it fails the release after every package is
  * already on the registry, which is the worst place to fail.
  *
- * Two registries, for 30 days from 2026-11-14 (SteveGT96/nxgt-docker#58):
- * npm.softistx.com is the primary (`publishConfig.registry`, token
- * `$NPM_REGISTRY_PUBLISH_TOKEN`) and GitHub Packages still receives every
- * version as well (`$GITHUB_TOKEN`). A version already on one is skipped on
- * that one, so a re-run after a partial failure finishes the other.
- *
- * `@softistx/telemetry` and `@softistx/telemetry-otlp` are public on npmjs
- * (`publishConfig.registry` is npmjs, softistx/nxgt-telemetry#43): they go
- * there with `$NPM_TOKEN`, then are mirrored as the same package to
- * npm.softistx.com with `$NPM_REGISTRY_PUBLISH_TOKEN` (consumers route the whole scope
- * there, softistx/nxgt-telemetry#51), from `publish.yml` (`--only=npmjs`), each
- * step skipped when the version is already on that registry; the private
- * packages keep the two registries above (`--only=private`).
+ * One registry: every package is public on npmjs (`publishConfig` is
+ * `{ registry: "https://registry.npmjs.org", access: "public" }`) and goes
+ * there with `$NPM_TOKEN`, from `publish.yml` only. A version already on npm is
+ * skipped, and an E409 "previously staged" counts as published, so a re-run
+ * after a partial failure finishes the rest.
  *
  * Credentials never touch `~/.npmrc`: each publish gets a throwaway bunfig in
  * a private temp directory, removed straight after.
@@ -49,21 +41,13 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { $ } from 'bun';
-import {
-	inDependencyOrder,
-	type Pkg,
-	packagesFor,
-	parseOnly,
-	readPackages,
-} from './publish/packages';
+import { inDependencyOrder, type Pkg, readPackages } from './publish/packages';
 import {
 	isAlreadyPublishedError,
 	isPublished,
 	NPMJS,
 	publishFlags,
 	type Registry,
-	registriesFor,
-	SOFTISTX,
 } from './publish/registries';
 
 /** One NDJSON event `changesets/action@v2` reads from `$CHANGESETS_OUTPUT`. */
@@ -85,9 +69,8 @@ export async function appendChangesetsOutput(
 const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 
 /**
- * `bun publish` to one registry. The scope's url and token come from a
- * throwaway bunfig (mode 0600, in a private temp directory), so the other
- * registry's token is never offered to this one. `bun publish --registry` is
+ * `bun publish` to npmjs. The scope's url and token come from a throwaway
+ * bunfig (mode 0600, in a private temp directory). `bun publish --registry` is
  * ignored when the manifest has `publishConfig.registry`, so that field is
  * pointed at the target while the call runs and the manifest is restored
  * whatever happens.
@@ -133,12 +116,11 @@ export async function publishTo(
 }
 
 export type Outcome = {
-	publishedHere: boolean;
-	primaryFailed: boolean;
-	failedHere: boolean;
+	published: boolean;
+	failed: boolean;
 };
 
-/** Publishes one package to each of its registries, skipping what is already there. */
+/** Publishes one package to npmjs, skipping a version already there. */
 export async function publishPackage(
 	pkg: Pkg,
 	deps: {
@@ -146,44 +128,32 @@ export async function publishPackage(
 		publishTo: typeof publishTo;
 	} = { isPublished, publishTo },
 ): Promise<Outcome> {
-	const outcome: Outcome = {
-		publishedHere: false,
-		primaryFailed: false,
-		failedHere: false,
-	};
-	for (const registry of registriesFor(pkg)) {
-		if (await deps.isPublished(pkg.name, pkg.version, fetch, registry)) {
-			console.log(
-				`  skip      ${pkg.name}@${pkg.version} on ${registry.name} (already published)`,
-			);
-			continue;
-		}
-		const { ok, output } = await deps.publishTo(pkg, registry);
-		if (!ok && isAlreadyPublishedError(output)) {
-			console.log(
-				`  skipped   ${pkg.name}@${pkg.version} on ${registry.name} (already published, staged)`,
-			);
-			continue;
-		}
-		if (ok) {
-			outcome.publishedHere = true;
-			console.log(`  published ${pkg.name}@${pkg.version} to ${registry.name}`);
-			continue;
-		}
-		outcome.failedHere = true;
-		if (registry === SOFTISTX || registry === NPMJS) {
-			outcome.primaryFailed = true;
-		}
-		console.error(`  FAILED    ${pkg.name}@${pkg.version} on ${registry.name}`);
-		console.error(
-			output
-				.trim()
-				.split('\n')
-				.map((l) => `            ${l}`)
-				.join('\n'),
+	if (await deps.isPublished(pkg.name, pkg.version, fetch, NPMJS)) {
+		console.log(
+			`  skip      ${pkg.name}@${pkg.version} on ${NPMJS.name} (already published)`,
 		);
+		return { published: false, failed: false };
 	}
-	return outcome;
+	const { ok, output } = await deps.publishTo(pkg, NPMJS);
+	if (!ok && isAlreadyPublishedError(output)) {
+		console.log(
+			`  skipped   ${pkg.name}@${pkg.version} on ${NPMJS.name} (already published, staged)`,
+		);
+		return { published: false, failed: false };
+	}
+	if (ok) {
+		console.log(`  published ${pkg.name}@${pkg.version} to ${NPMJS.name}`);
+		return { published: true, failed: false };
+	}
+	console.error(`  FAILED    ${pkg.name}@${pkg.version} on ${NPMJS.name}`);
+	console.error(
+		output
+			.trim()
+			.split('\n')
+			.map((l) => `            ${l}`)
+			.join('\n'),
+	);
+	return { published: false, failed: true };
 }
 
 /**
@@ -208,21 +178,15 @@ async function tagVersion(pkg: Pkg): Promise<void> {
 }
 
 async function main(): Promise<void> {
-	// `--only=npmjs` (publish.yml) or `--only=private` (release.yml): required.
-	const only = parseOnly(process.argv);
-	const packages = packagesFor(inDependencyOrder(await readPackages()), only);
+	const packages = inDependencyOrder(await readPackages());
 	let published = 0;
 	let failed = 0;
 
 	for (const pkg of packages) {
-		const { publishedHere, primaryFailed, failedHere } =
-			await publishPackage(pkg);
-		if (failedHere) failed++;
-		// The tag follows the primary: a GitHub Packages failure alone still
-		// leaves the version live on npm.softistx.com, so it is tagged and the
-		// run stays red for a manual re-run.
-		if (publishedHere && !primaryFailed) {
-			if (!failedHere) published++;
+		const outcome = await publishPackage(pkg);
+		if (outcome.failed) failed++;
+		if (outcome.published) {
+			published++;
 			await tagVersion(pkg);
 		}
 	}
@@ -234,8 +198,7 @@ async function main(): Promise<void> {
 
 	if (failed > 0) {
 		console.error(
-			'\nA publish failed. A 401 or 403 means $NPM_REGISTRY_PUBLISH_TOKEN\n' +
-				'(also the npmjs mirror), $GITHUB_TOKEN (`packages: write`) or $NPM_TOKEN lacks access. See AGENTS.md.',
+			'\nA publish failed. A 401 or 403 means $NPM_TOKEN lacks access. See AGENTS.md.',
 		);
 		process.exit(1);
 	}
