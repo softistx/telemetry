@@ -1,5 +1,15 @@
 # @nxgt/telemetry-hono
 
+## 0.3.1
+
+### Patch Changes
+
+- [#41](https://github.com/softistx/nxgt-telemetry/pull/41) [`2c2933c`](https://github.com/softistx/nxgt-telemetry/commit/2c2933cf15dfea460657cf9e6357d834083e5a04) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Published to the self-hosted registry npm.softistx.com (the `publishConfig` registry), and to GitHub Packages as well for 30 days. (`@softistx/telemetry` and `@softistx/telemetry-otlp` are public on npmjs instead: see npm-public.)
+  
+  Installing now needs `NPM_REGISTRY_TOKEN` and the `@softistx` scope mapped to `https://npm.softistx.com/` in `bunfig.toml`.
+- Updated dependencies [[`620e8b6`](https://github.com/softistx/nxgt-telemetry/commit/620e8b6e7514a0e8bcb5111da190ba3e1933bbaf), [`a149ee6`](https://github.com/softistx/nxgt-telemetry/commit/a149ee6f0f991776f4ed7478213a16f25181501a)]:
+  - @softistx/telemetry@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes

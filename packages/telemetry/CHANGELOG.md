@@ -1,5 +1,15 @@
 # @nxgt/telemetry
 
+## 0.4.0
+
+### Minor Changes
+
+- [#46](https://github.com/softistx/nxgt-telemetry/pull/46) [`a149ee6`](https://github.com/softistx/nxgt-telemetry/commit/a149ee6f0f991776f4ed7478213a16f25181501a) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Add `startSpan` (a `SpanHandle`: a span that outlives its block, with an idempotent `end()` and `run(fn)`, optionally continuing a `traceparent`), `spanSync` (a span around a synchronous function that keeps its result as it is and ends on settle for a thenable), `memoryExporter` (spans and logs kept for a test) and `Telemetry.flush()` (ship the backlog without closing). The README now says which of `continuing`'s header and an ambient span wins, and that `fail` keeps the first failure.
+
+### Patch Changes
+
+- [#45](https://github.com/softistx/nxgt-telemetry/pull/45) [`620e8b6`](https://github.com/softistx/nxgt-telemetry/commit/620e8b6e7514a0e8bcb5111da190ba3e1933bbaf) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Published publicly on npmjs (`publishConfig` registry `https://registry.npmjs.org`, access `public`): install with `bun add @softistx/telemetry` and no registry token. The other `@softistx/telemetry-*` packages stay private on npm.softistx.com.
+
 ## 0.3.0
 
 ### Minor Changes

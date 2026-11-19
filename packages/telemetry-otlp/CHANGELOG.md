@@ -1,5 +1,13 @@
 # @nxgt/telemetry-otlp
 
+## 0.3.1
+
+### Patch Changes
+
+- [#45](https://github.com/softistx/nxgt-telemetry/pull/45) [`620e8b6`](https://github.com/softistx/nxgt-telemetry/commit/620e8b6e7514a0e8bcb5111da190ba3e1933bbaf) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Published publicly on npmjs (`publishConfig` registry `https://registry.npmjs.org`, access `public`): install with `bun add @softistx/telemetry` and no registry token. The other `@softistx/telemetry-*` packages stay private on npm.softistx.com.
+- Updated dependencies [[`620e8b6`](https://github.com/softistx/nxgt-telemetry/commit/620e8b6e7514a0e8bcb5111da190ba3e1933bbaf), [`a149ee6`](https://github.com/softistx/nxgt-telemetry/commit/a149ee6f0f991776f4ed7478213a16f25181501a)]:
+  - @softistx/telemetry@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
