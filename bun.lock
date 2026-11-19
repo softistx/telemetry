@@ -14,17 +14,20 @@
     },
     "packages/telemetry": {
       "name": "@softistx/telemetry",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "devDependencies": {
         "@types/bun": "^1.4.2",
       },
       "peerDependencies": {
-        "typescript": "^6.0.3",
+        "typescript": "^6.0.3 || ^7.0.0",
       },
+      "optionalPeers": [
+        "typescript",
+      ],
     },
     "packages/telemetry-hono": {
       "name": "@softistx/telemetry-hono",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@softistx/telemetry": "workspace:^",
       },
@@ -34,15 +37,16 @@
       },
       "peerDependencies": {
         "hono": "^4.8.0",
-        "typescript": "^6.0.3",
+        "typescript": "^6.0.3 || ^7.0.0",
       },
       "optionalPeers": [
         "hono",
+        "typescript",
       ],
     },
     "packages/telemetry-httpyz": {
       "name": "@softistx/telemetry-httpyz",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@softistx/telemetry": "workspace:^",
       },
@@ -52,15 +56,16 @@
       },
       "peerDependencies": {
         "@softistx/httpyz": ">=0.6.0 <0.7.0",
-        "typescript": "^6.0.3",
+        "typescript": "^6.0.3 || ^7.0.0",
       },
       "optionalPeers": [
         "@softistx/httpyz",
+        "typescript",
       ],
     },
     "packages/telemetry-logging": {
       "name": "@softistx/telemetry-logging",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@softistx/telemetry": "workspace:^",
       },
@@ -70,16 +75,17 @@
         "winston-transport": "4.9.0",
       },
       "peerDependencies": {
-        "typescript": "^6.0.3",
+        "typescript": "^6.0.3 || ^7.0.0",
         "winston": "^3.11.0",
       },
       "optionalPeers": [
+        "typescript",
         "winston",
       ],
     },
     "packages/telemetry-mongo": {
       "name": "@softistx/telemetry-mongo",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@softistx/telemetry": "workspace:^",
       },
@@ -90,15 +96,16 @@
       },
       "peerDependencies": {
         "mongodb": ">=7.0.0 <8",
-        "typescript": "^6.0.3",
+        "typescript": "^6.0.3 || ^7.0.0",
       },
       "optionalPeers": [
         "mongodb",
+        "typescript",
       ],
     },
     "packages/telemetry-otlp": {
       "name": "@softistx/telemetry-otlp",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@softistx/telemetry": "workspace:^",
       },
@@ -106,8 +113,11 @@
         "@types/bun": "^1.4.2",
       },
       "peerDependencies": {
-        "typescript": "^6.0.3",
+        "typescript": "^6.0.3 || ^7.0.0",
       },
+      "optionalPeers": [
+        "typescript",
+      ],
     },
   },
   "overrides": {
