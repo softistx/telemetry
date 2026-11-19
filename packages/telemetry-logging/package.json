@@ -57,10 +57,13 @@
 		"winston-transport": "4.9.0"
 	},
 	"peerDependencies": {
-		"typescript": "^6.0.3",
+		"typescript": "^6.0.3 || ^7.0.0",
 		"winston": "^3.11.0"
 	},
 	"peerDependenciesMeta": {
+		"typescript": {
+			"optional": true
+		},
 		"winston": {
 			"optional": true
 		}

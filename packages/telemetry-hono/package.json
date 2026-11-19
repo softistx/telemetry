@@ -58,10 +58,13 @@
 	},
 	"peerDependencies": {
 		"hono": "^4.8.0",
-		"typescript": "^6.0.3"
+		"typescript": "^6.0.3 || ^7.0.0"
 	},
 	"peerDependenciesMeta": {
 		"hono": {
+			"optional": true
+		},
+		"typescript": {
 			"optional": true
 		}
 	}

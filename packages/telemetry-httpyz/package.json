@@ -58,10 +58,13 @@
 	},
 	"peerDependencies": {
 		"@softistx/httpyz": ">=0.6.0 <0.7.0",
-		"typescript": "^6.0.3"
+		"typescript": "^6.0.3 || ^7.0.0"
 	},
 	"peerDependenciesMeta": {
 		"@softistx/httpyz": {
+			"optional": true
+		},
+		"typescript": {
 			"optional": true
 		}
 	}
