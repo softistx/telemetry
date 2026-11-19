@@ -1,5 +1,11 @@
 # @nxgt/telemetry
 
+## 0.4.1
+
+### Patch Changes
+
+- [#49](https://github.com/softistx/nxgt-telemetry/pull/49) [`a888e1b`](https://github.com/softistx/nxgt-telemetry/commit/a888e1b16c1170f8372cb07d4dc50dd9c3ad6041) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Clear the `drainTimeout` timer once `drain()` and `close()` settle, instead of leaving it armed until it fires.
+
 ## 0.4.0
 
 ### Minor Changes
