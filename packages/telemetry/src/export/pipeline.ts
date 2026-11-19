@@ -83,6 +83,15 @@ export class Pipeline {
 		return this.closing;
 	}
 
+	/**
+	 * Ships what is waiting without closing, and resolves once it has been
+	 * exported. Never rejects: an exporter's failure goes to `onExportError`.
+	 */
+	drain(): Promise<void> {
+		this.flush();
+		return this.draining;
+	}
+
 	private flush(): void {
 		this.clearTimer();
 		if (this.buffer.length === 0) return;

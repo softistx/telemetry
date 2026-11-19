@@ -80,6 +80,15 @@ export class Telemetry {
 		return this.pipeline.post(signal);
 	}
 
+	/**
+	 * Ships the backlog now, without closing, and resolves once the exporters
+	 * have it. For tests and for a checkpoint before a risky step; a shutdown
+	 * awaits `close()` instead.
+	 */
+	flush(): Promise<void> {
+		return this.pipeline.drain();
+	}
+
 	/** The one a logger or a span finds with nothing in scope. Returns itself. */
 	install(): this {
 		installed = this;

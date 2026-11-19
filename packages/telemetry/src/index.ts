@@ -4,6 +4,7 @@ export * from './export/console';
 export * from './export/exporter';
 export * from './export/file';
 export * from './export/json-lines';
+export * from './export/memory';
 export type { PipelineOptions } from './export/pipeline';
 export * from './export/rotation';
 export * from './logger/event';

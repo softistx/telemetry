@@ -567,6 +567,55 @@ record.
 `continuing` takes a header from a stranger, so an unusable one is not an error:
 it starts a fresh trace, exactly as `span` would.
 
+**`continuing` against an ambient span: the header wins.** Inside a `span`, a
+usable `traceparent` still makes the new span a child of the *caller's* span, in
+the caller's trace; the ambient span is only the parent when the header is
+absent or unusable.
+
+### A span that outlives its block: `startSpan`
+
+A subscription, an `@defer` stream or a WebSocket operation ends long after the
+function that started it returned. `startSpan` hands back a handle:
+
+```ts
+import { startSpan } from '@softistx/telemetry';
+
+const operation = startSpan('graphql.subscription', {
+  traceparent: request.headers.get('traceparent'), // optional; null is fine
+  attributes: { 'graphql.operation.name': name },
+});
+
+// code that should see the span as its parent runs through `run`
+const source = operation.run(() => subscribe(schema, document));
+
+signal.addEventListener('abort', () => operation.end());
+for await (const item of source) send(item);
+operation.end();                       // idempotent: the first call wins
+```
+
+Nothing is emitted until `end()`, and a handle that is never ended emits
+nothing, so end it from every path that finishes the work. `end()` never throws
+and, like `span`, a detached handle (no telemetry installed) is a no-op. The
+handle is a `SpanScope`, so `attribute`, `event`, `fail` and `status` work on it;
+`fail` keeps the **first** failure, so call it for the failure the span is about.
+`run(fn)` makes the span current for `fn` (and everything `fn` starts), returns
+what `fn` returns and lets what it throws through.
+
+### A span around a plain function: `spanSync`
+
+```ts
+import { spanSync } from '@softistx/telemetry';
+
+const resolve = (parent, args, ctx, info) =>
+  spanSync(`${info.parentType.name}.${info.fieldName}`, { attributes: { field: info.fieldName } }, () =>
+    parent[info.fieldName]);
+```
+
+The result comes back **as it is**: a synchronous block stays synchronous, so a
+per-field resolver does not become async. A block that returns a promise (any
+thenable) keeps the span open until it settles; a throw or a rejection marks the
+span `error` and is rethrown as it arrived.
+
 ## Logging
 
 ```ts
@@ -646,6 +695,24 @@ happened in. It may take as long as it wants; nothing that writes a signal is
 waiting on it. If it throws, the failure goes to `onExportError` and the next
 exporter still receives the batch — a collector being down is not a reason for
 a request to fail.
+
+### In tests: `memoryExporter`
+
+```ts
+import { createTelemetry, memoryExporter, span, withTelemetry } from '@softistx/telemetry';
+
+const memory = memoryExporter();
+const telemetry = createTelemetry('checkout', { exporters: [memory] });
+
+await withTelemetry(telemetry, () => span('charge', async () => {}));
+await telemetry.flush();                 // ship the backlog, without closing
+
+expect(memory.spans.map((s) => s.name)).toEqual(['charge']);
+memory.clear();
+```
+
+`spans` and `logs` are live arrays in arrival order. Signals reach the exporter
+through the pipeline, so `await telemetry.flush()` (or `close()`) before reading.
 
 ### The ones built in
 
@@ -759,7 +826,7 @@ somebody wrote it.
 | | |
 | --- | --- |
 | `createTelemetry(service, options?)` | builds one. See the option table above |
-| `Telemetry` | `resource`, `sampler`, `minimum`, `stackTraces`, `emit(signal)`, `install()`, `close()` |
+| `Telemetry` | `resource`, `sampler`, `minimum`, `stackTraces`, `emit(signal)`, `install()`, `flush()`, `close()` |
 | `installedTelemetry()` | the installed default, if there is one |
 | `uninstallTelemetry(telemetry?)` | for a test that wants the process back as it found it |
 | `TELEMETRY_DEFAULTS` | the defaults, which are `stx-telemetry`'s |
@@ -780,6 +847,7 @@ somebody wrote it.
 | --- | --- |
 | `Exporter` | `{ export(resource, batch), close?() }` |
 | `consoleExporter(options?)` | one readable line per signal; `write` and `stackTraces` |
+| `memoryExporter()` | keeps `spans` and `logs` for a test; `clear()`, `flush()` |
 | `jsonLinesExporter(options?)` | one JSON object per line; `write` |
 | `fileExporter(options)` | the same, appended to a file, with rotation |
 | `DEFAULT_MAX_SIZE`, `DEFAULT_ROTATION_PERIOD` | 64 MiB and a UTC day |
@@ -792,6 +860,9 @@ somebody wrote it.
 | --- | --- |
 | `span(name, options?, block)` | opens one. `options` is `{ attributes?, kind? }`, kind `internal` by default |
 | `continuing(traceparent, name, options?, block)` | the same, continuing an inbound trace. Kind `server` by default |
+| `startSpan(name, options?)` | a `SpanHandle`: a span that outlives its block. `options` adds `traceparent?: string \| null` (continues that trace, kind `server`). Emits on `end()` only |
+| `SpanHandle` | a `SpanScope` plus idempotent `end()` and `run(fn)` (runs `fn` with the span current) |
+| `spanSync(name, options?, block)` | `span` for a synchronous block: the result stays as it is; a thenable result ends the span on settle |
 | `SpanScope` | `context`, `traceId`, `spanId`, writable `name` and `status`, `traceparent()`, `attribute()`, `attributes()`, `event()` |
 | `SpanOptions`, `SpanBlock` | |
 
@@ -851,6 +922,13 @@ somebody wrote it.
 
 ## Traps
 
+- **A `startSpan` handle that is never ended is never emitted.** Nothing flushes
+  it for you: end it when the stream finishes, errors or is aborted. `end()` is
+  idempotent, so ending from several of those paths is safe.
+- **`fail` keeps the first failure.** A later `fail` (or a later throw seen by
+  `span`) does not replace it; the span reports the failure nearest the cause.
+- **A usable `traceparent` beats the ambient span**, in `continuing` and in
+  `startSpan`. Pass `null` to inherit from the ambient span.
 - **There is no `trace` severity.** Detail below `debug` belongs on a span as an
   attribute, attached to the work it describes, rather than on a line somebody
   has to correlate by hand.
