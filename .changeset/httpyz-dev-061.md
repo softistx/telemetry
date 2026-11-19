@@ -2,4 +2,4 @@
 '@softistx/telemetry-httpyz': patch
 ---
 
-Develop against `@softistx/httpyz` 0.6.1, now public on npmjs. The peer range is unchanged.
+`@softistx/httpyz` is now public on npmjs: install it with a plain `bun add`. The `@softistx` scope route to npm.softistx.com is no longer needed. No API or peer-range change.
