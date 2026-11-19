@@ -302,7 +302,7 @@ key in `exports`.
   `scripts/newest-peers.ts`, a byte copy of nxgt-data's (softistx/nxgt-data,
   after alxia's), rewrites every manifest that installs a peer to the newest
   end of its range (`hono` `^4.8.0`, `mongodb` `>=7.0.0 <8`, `winston`,
-  `@softistx/httpyz`, `typescript` `^6.0.3`), and the job then deletes `bun.lock`,
+  `@softistx/httpyz`, `typescript` `^7.0.0`), and the job then deletes `bun.lock`,
   installs, builds, typechecks, tests (the mongod cache included) and verifies
   the artifacts. It is green today against hono 4.13.13 and mongodb 7.7.0. An
   upstream release can turn it red with no change here, which is its job: read
@@ -392,8 +392,8 @@ publishes to npm.softistx.com and GitHub Packages.
   publishes as an exact version and gives a consumer two copies of the core —
   and two copies means two `AsyncLocalStorage` instances, so the second one's
   spans have no parent.
-- **`typescript` is a peer, `^6.0.3`, in every package**, as in nxgt-core,
-  nxgt-http and nxgt-data; do not raise it in one package alone.
+- **`typescript` is an optional peer, `^6.0.3 || ^7.0.0`, in every package**, as in nxgt-data (nxgt-core and nxgt-http follow);
+  do not change it in one package alone.
 - **Every package is private** (npm.softistx.com, `access: "restricted"`), like the repository, **except `@softistx/telemetry` and `@softistx/telemetry-otlp`**, public on npmjs (`publishConfig` `{ registry: "https://registry.npmjs.org", access: "public" }`; the code stays private). Never `private: true`, which would stop it publishing.
 - **Every package is MIT**, with `LICENSE` in its `files` and a copy of the root
   `LICENSE` in its directory. A new package copies it.
