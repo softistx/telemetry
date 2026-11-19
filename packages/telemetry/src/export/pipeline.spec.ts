@@ -247,6 +247,38 @@ describe('close', () => {
 		expect(failures).toEqual([]);
 	});
 
+	test('the drain timeout is cleared once a flush settles', async () => {
+		const { exporter } = recorder();
+		const { instance } = pipeline([exporter], {
+			batch: 1,
+			drainTimeout: 60_000,
+		});
+		const armed = new Set<unknown>();
+		const cleared = new Set<unknown>();
+		const realSet = globalThis.setTimeout;
+		const realClear = globalThis.clearTimeout;
+		globalThis.setTimeout = ((fn: () => void, ms?: number) => {
+			const timer = realSet(fn, ms);
+			if (ms === 60_000) armed.add(timer);
+			return timer;
+		}) as typeof setTimeout;
+		globalThis.clearTimeout = ((timer: Parameters<typeof clearTimeout>[0]) => {
+			cleared.add(timer);
+			return realClear(timer);
+		}) as typeof clearTimeout;
+		try {
+			instance.post(log('a'));
+			await instance.drain();
+			await instance.close();
+		} finally {
+			globalThis.setTimeout = realSet;
+			globalThis.clearTimeout = realClear;
+		}
+
+		expect(armed.size).toBe(2);
+		for (const timer of armed) expect(cleared.has(timer)).toBe(true);
+	});
+
 	test('post after close is refused rather than throwing', async () => {
 		const { batches, exporter } = recorder();
 		const { instance } = pipeline([exporter], { batch: 1 });
