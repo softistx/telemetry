@@ -42,13 +42,13 @@ export const NPMJS: Registry = {
  * The self-hosted registry as the mirror of an npmjs package: consumers route
  * the whole `@softistx` scope to npm.softistx.com, so a package public on npmjs
  * must be there too (softistx/nxgt-telemetry#51). Same URL as `SOFTISTX`, but
- * the publish authenticates with `$NPM_REGISTRY_TOKEN`, the token `publish.yml`
- * has, and the tarball keeps its public access.
+ * the publish authenticates with `$NPM_REGISTRY_PUBLISH_TOKEN`, the org secret
+ * that has publish rights there (`NPM_REGISTRY_TOKEN` only installs), and the tarball keeps its public access.
  */
 export const NPMJS_MIRROR: Registry = {
 	name: 'npm.softistx.com (mirror)',
 	url: SOFTISTX.url,
-	tokenEnv: 'NPM_REGISTRY_TOKEN',
+	tokenEnv: 'NPM_REGISTRY_PUBLISH_TOKEN',
 	access: 'public',
 };
 

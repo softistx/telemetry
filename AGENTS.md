@@ -366,7 +366,7 @@ publishes to npm.softistx.com and GitHub Packages.
   on both (`npm view @softistx/<pkg>@<v> --registry https://npm.softistx.com`).
 - **The two public packages publish from `publish.yml` only** (npmjs, org
   secret `NPM_TOKEN`, then mirrored to npm.softistx.com with the org secret
-  `NPM_REGISTRY_TOKEN`, passed as env; no `environment`, no local publish): on a tag (`v*`,
+  `NPM_REGISTRY_PUBLISH_TOKEN`, passed as env; no `environment`, no local publish): on a tag (`v*`,
   `**@*`), a published release or `workflow_dispatch`, it runs
   `bun run changeset:publish:npm` (build, `verify:artifacts`,
   `scripts/publish.ts --only=npmjs`), which publishes each package to npmjs
