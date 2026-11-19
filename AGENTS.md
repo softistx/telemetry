@@ -360,16 +360,9 @@ opens it and publishes nothing). Merging that PR and tagging publishes to npmjs.
   merges, tag from an up-to-date `develop`
   (`bunx changeset tag && git push --follow-tags`), then check each version
   (`npm view @softistx/<pkg>@<v>`).
-- **Install configuration lives in `bunfig.toml`, never in `.npmrc`, and is
-  temporary, until softistx/nxgt-http#196.** Consumers install every package
-  with a plain `bun add`; `@softistx/telemetry-httpyz` wraps
-  `@softistx/httpyz`, which is not on npmjs yet, and an app keeps its current
-  `@softistx` scope route (npm.softistx.com proxies npmjs) until the switch for
-  every app is announced. This repository's own install maps the `@softistx`
-  scope to `https://npm.softistx.com/` (`$NPM_REGISTRY_TOKEN`, read-only, the
-  `token` input of `.github/actions/setup`) for its dev dependency
-  `@softistx/httpyz` 0.6.0. Remove `bunfig.toml`, the `token` input and the
-  `NPM_REGISTRY_TOKEN` lines once it is on npmjs. Nothing publishes there.
+- **Install configuration lives in `bunfig.toml`, never in `.npmrc`**, and this
+  repository commits neither: every `@softistx` package, `@softistx/httpyz`
+  included, is public on npmjs and installs with a plain `bun add`.
 - **A broken published version is not unpublished**; publish a fixed one.
   There is no `Deprecate` workflow any more. The old `@nxgt/telemetry*` names
   on npm were deprecated by the owner when the packages moved.

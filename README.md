@@ -22,7 +22,7 @@ events, sampling, exporters, the pipeline — with a short example for each.
 
 ## Installing
 
-Every package is public on npm and installs with a plain `bun add`. `@softistx/httpyz`, which `-httpyz` wraps, is not on npmjs yet (softistx/nxgt-http#196): an app keeps its current `@softistx` scope route (npm.softistx.com proxies npmjs) until the switch for every app is announced.
+Every package is public on npm and installs with a plain `bun add`.
 
 ```sh
 bun add @softistx/telemetry @softistx/telemetry-otlp
@@ -119,7 +119,7 @@ you do not use.
 
 ## Development
 
-Bun 1.4.2. `bun install` needs `NPM_REGISTRY_TOKEN` (read-only, npm.softistx.com) for the dev dependency `@softistx/httpyz` 0.6.0, which is not on npmjs yet (temporary, until softistx/nxgt-http#196; see `bunfig.toml`).
+Bun 1.4.2.
 
 ```sh
 bun install
