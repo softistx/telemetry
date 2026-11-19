@@ -427,7 +427,7 @@ publishes to npm.softistx.com and GitHub Packages.
 
 ## Known state
 
-`bun run test` is **575 pass, 0 fail**: `@softistx/telemetry` 238,
+`bun run test` is **594 pass, 0 fail**: `@softistx/telemetry` 257,
 `@softistx/telemetry-otlp` 72, `@softistx/telemetry-hono` 44,
 `@softistx/telemetry-httpyz` 40, `@softistx/telemetry-mongo` 67,
 `@softistx/telemetry-logging` 62, scripts 52. It runs one process per package, then

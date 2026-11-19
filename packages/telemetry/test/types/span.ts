@@ -6,7 +6,13 @@
 import { event } from '../../src/logger/event';
 import { createLogger } from '../../src/logger/logger';
 import type { StandardSchemaV1 } from '../../src/logger/standard-schema';
-import { continuing, span } from '../../src/span/span';
+import {
+	continuing,
+	type SpanHandle,
+	span,
+	spanSync,
+	startSpan,
+} from '../../src/span/span';
 
 // The block is what makes it a span; the options are optional.
 const one: Promise<number> = span('charge', async () => 1);
@@ -103,3 +109,19 @@ Typed({ orderId: 42 });
 
 // @ts-expect-error — a declared field is not optional
 Typed({});
+
+// startSpan returns a handle with end and run; spanSync keeps the block's type.
+const handle: SpanHandle = startSpan('stream', { traceparent: null });
+handle.end();
+const ran: number = handle.run(() => 1);
+const sync: string = spanSync('field', {}, () => 'x');
+const syncPromise: Promise<string> = spanSync('field', {}, async () => 'x');
+void ran;
+void sync;
+void syncPromise;
+
+// @ts-expect-error — a span kind is one of five, not free text
+startSpan('stream', { kind: 'database' });
+
+// @ts-expect-error — spanSync needs a block
+spanSync('field');

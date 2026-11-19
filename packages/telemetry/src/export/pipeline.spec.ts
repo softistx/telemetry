@@ -205,6 +205,21 @@ describe('close', () => {
 		expect(String(failures[0])).toContain('did not ship');
 	});
 
+	test('drain returns within drainTimeout against an export that never answers', async () => {
+		const stuck: Exporter = { export: () => new Promise<void>(() => {}) };
+		const { instance, failures } = pipeline([stuck], {
+			batch: 1,
+			drainTimeout: 20,
+		});
+
+		instance.post(log('a'));
+		const started = Date.now();
+		await instance.drain();
+
+		expect(Date.now() - started).toBeLessThan(1_000);
+		expect(String(failures[0])).toContain('did not ship');
+	});
+
 	test('returns within drainTimeout against a close that never answers', async () => {
 		const stuck: Exporter = {
 			export() {},

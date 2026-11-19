@@ -83,6 +83,27 @@ export class Pipeline {
 		return this.closing;
 	}
 
+	/**
+	 * Ships what is waiting without closing, and resolves once it has been
+	 * exported. Never rejects: an exporter's failure goes to `onExportError`.
+	 * Bounded by `drainTimeout` like `close`, so a stuck exporter cannot hang
+	 * the caller; the timeout is reported to `onExportError`.
+	 */
+	async drain(): Promise<void> {
+		this.flush();
+		const drained = await Promise.race([
+			this.draining.then(() => true),
+			timeout(this.options.drainTimeout).then(() => false),
+		]);
+		if (!drained) {
+			this.report(
+				new Error(
+					`[telemetry] the backlog did not ship within ${this.options.drainTimeout}ms; flush gave up waiting`,
+				),
+			);
+		}
+	}
+
 	private flush(): void {
 		this.clearTimer();
 		if (this.buffer.length === 0) return;
