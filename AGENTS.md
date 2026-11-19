@@ -393,7 +393,7 @@ publishes to npm.softistx.com and GitHub Packages.
   and two copies means two `AsyncLocalStorage` instances, so the second one's
   spans have no parent.
 - **`typescript` is an optional peer, `^6.0.3 || ^7.0.0`, in every package**, as in nxgt-data (nxgt-core and nxgt-http follow);
-  nxgt-http and nxgt-data; do not raise it in one package alone.
+  do not change it in one package alone.
 - **Every package is private** (npm.softistx.com, `access: "restricted"`), like the repository, **except `@softistx/telemetry` and `@softistx/telemetry-otlp`**, public on npmjs (`publishConfig` `{ registry: "https://registry.npmjs.org", access: "public" }`; the code stays private). Never `private: true`, which would stop it publishing.
 - **Every package is MIT**, with `LICENSE` in its `files` and a copy of the root
   `LICENSE` in its directory. A new package copies it.
