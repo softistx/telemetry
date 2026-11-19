@@ -4,7 +4,7 @@ Instructions for any coding agent working in `nxgt-telemetry`.
 
 ## What this repository is
 
-The `@softistx/*` packages for observability, published privately to the self-hosted registry npm.softistx.com, and for 30 days from 2026-11-14 to GitHub Packages as well, except `@softistx/telemetry` and `@softistx/telemetry-otlp`, which are public on npmjs (softistx/nxgt-telemetry#43; they were `@nxgt/*` on npm until 2026-11-05):
+The `@softistx/*` packages for observability, published privately to the self-hosted registry npm.softistx.com, and for 30 days from 2026-11-14 to GitHub Packages as well, except `@softistx/telemetry` and `@softistx/telemetry-otlp`, which are public on npmjs and mirrored to npm.softistx.com (softistx/nxgt-telemetry#43; they were `@nxgt/*` on npm until 2026-11-05):
 
 | package | what it is |
 | --- | --- |
@@ -365,16 +365,21 @@ publishes to npm.softistx.com and GitHub Packages.
   published" and a 401 or 403 as an error. After a publish, check each version
   on both (`npm view @softistx/<pkg>@<v> --registry https://npm.softistx.com`).
 - **The two public packages publish from `publish.yml` only** (npmjs, org
-  secret `NPM_TOKEN`, no `environment`, no local publish): on a tag (`v*`,
+  secret `NPM_TOKEN`, then mirrored to npm.softistx.com with the org secret
+  `NPM_REGISTRY_PUBLISH_TOKEN`, passed as env; no `environment`, no local publish): on a tag (`v*`,
   `**@*`), a published release or `workflow_dispatch`, it runs
   `bun run changeset:publish:npm` (build, `verify:artifacts`,
-  `scripts/publish.ts --only=npmjs`), which skips a version already on npm and
-  reads an E409 "previously staged" as published. `release.yml`'s
+  `scripts/publish.ts --only=npmjs`), which publishes each package to npmjs
+  and then mirrors it to npm.softistx.com (consumers route the whole
+  `@softistx` scope there, so a package only on npmjs "failed to resolve";
+  softistx/nxgt-telemetry#51), skipping a version already on either registry
+  and reading an E409 "previously staged" as published. The registries of an
+  npmjs package are `[npmjs, npm.softistx.com]` (`registriesFor`). `release.yml`'s
   `changeset:publish` is `--only=private`: it never touches them. After the
   Version PR merges, tag from an up-to-date `develop`
   (`bunx changeset tag && git push --follow-tags`). Internal consumers keep
-  the `@softistx` scope on npm.softistx.com, which must uplink to npmjs for
-  these two names (checked on the registry, not here).
+  the `@softistx` scope on npm.softistx.com, which now holds both names itself.
+  After a publish, check each version on both registries.
 - **A broken published version is not unpublished**; publish a fixed one.
   There is no `Deprecate` workflow any more. The old `@nxgt/telemetry*` names
   on npm were deprecated by the owner when the packages moved.

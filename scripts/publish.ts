@@ -29,8 +29,11 @@
  *
  * `@softistx/telemetry` and `@softistx/telemetry-otlp` are public on npmjs
  * (`publishConfig.registry` is npmjs, softistx/nxgt-telemetry#43): they go
- * there alone, with `$NPM_TOKEN`, from `publish.yml` (`--only=npmjs`); the
- * private packages keep the two registries above (`--only=private`).
+ * there with `$NPM_TOKEN`, then are mirrored as the same package to
+ * npm.softistx.com with `$NPM_REGISTRY_PUBLISH_TOKEN` (consumers route the whole scope
+ * there, softistx/nxgt-telemetry#51), from `publish.yml` (`--only=npmjs`), each
+ * step skipped when the version is already on that registry; the private
+ * packages keep the two registries above (`--only=private`).
  *
  * Credentials never touch `~/.npmrc`: each publish gets a throwaway bunfig in
  * a private temp directory, removed straight after.
@@ -129,27 +132,33 @@ export async function publishTo(
 	}
 }
 
-type Outcome = {
+export type Outcome = {
 	publishedHere: boolean;
 	primaryFailed: boolean;
 	failedHere: boolean;
 };
 
 /** Publishes one package to each of its registries, skipping what is already there. */
-async function publishPackage(pkg: Pkg): Promise<Outcome> {
+export async function publishPackage(
+	pkg: Pkg,
+	deps: {
+		isPublished: typeof isPublished;
+		publishTo: typeof publishTo;
+	} = { isPublished, publishTo },
+): Promise<Outcome> {
 	const outcome: Outcome = {
 		publishedHere: false,
 		primaryFailed: false,
 		failedHere: false,
 	};
 	for (const registry of registriesFor(pkg)) {
-		if (await isPublished(pkg.name, pkg.version, fetch, registry)) {
+		if (await deps.isPublished(pkg.name, pkg.version, fetch, registry)) {
 			console.log(
 				`  skip      ${pkg.name}@${pkg.version} on ${registry.name} (already published)`,
 			);
 			continue;
 		}
-		const { ok, output } = await publishTo(pkg, registry);
+		const { ok, output } = await deps.publishTo(pkg, registry);
 		if (!ok && isAlreadyPublishedError(output)) {
 			console.log(
 				`  skipped   ${pkg.name}@${pkg.version} on ${registry.name} (already published, staged)`,
@@ -225,8 +234,8 @@ async function main(): Promise<void> {
 
 	if (failed > 0) {
 		console.error(
-			'\nA publish failed. A 401 or 403 means $NPM_REGISTRY_PUBLISH_TOKEN,\n' +
-				'$GITHUB_TOKEN (`packages: write`) or $NPM_TOKEN lacks access. See AGENTS.md.',
+			'\nA publish failed. A 401 or 403 means $NPM_REGISTRY_PUBLISH_TOKEN\n' +
+				'(also the npmjs mirror), $GITHUB_TOKEN (`packages: write`) or $NPM_TOKEN lacks access. See AGENTS.md.',
 		);
 		process.exit(1);
 	}

@@ -2,7 +2,11 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { appendChangesetsOutput, changesetsGitTagEvent } from './publish';
+import {
+	appendChangesetsOutput,
+	changesetsGitTagEvent,
+	publishPackage,
+} from './publish';
 import {
 	inDependencyOrder,
 	type Pkg,
@@ -14,6 +18,7 @@ import {
 	isAlreadyPublishedError,
 	isPublished,
 	NPMJS,
+	NPMJS_MIRROR,
 	publishFlags,
 	REGISTRIES,
 	registriesFor,
@@ -183,10 +188,14 @@ describe('isPublished', () => {
 });
 
 describe('npmjs', () => {
-	test('a package whose publishConfig is npmjs goes there alone', () => {
+	test('a package whose publishConfig is npmjs goes there, then is mirrored to npm.softistx.com', () => {
 		expect(registriesFor({ registry: 'https://registry.npmjs.org' })).toEqual([
 			NPMJS,
+			NPMJS_MIRROR,
 		]);
+		expect(NPMJS_MIRROR.url).toBe(SOFTISTX.url);
+		expect(NPMJS_MIRROR.tokenEnv).toBe('NPM_REGISTRY_PUBLISH_TOKEN');
+		expect(publishFlags(NPMJS_MIRROR)).toEqual(['--access=public']);
 		expect(registriesFor({ registry: 'https://npm.softistx.com' })).toEqual([
 			SOFTISTX,
 			GITHUB_PACKAGES,
@@ -270,5 +279,56 @@ describe('E409 previously staged', () => {
 			),
 		).toBe(true);
 		expect(isAlreadyPublishedError('E409 something else')).toBe(false);
+	});
+});
+
+describe('publishPackage on an npmjs package', () => {
+	const pkg = {
+		name: '@softistx/a',
+		version: '1.0.0',
+		dir: '/x',
+		registry: NPMJS.url,
+	} as unknown as Pkg;
+	const run = (onRegistry: Set<string>, failMirror: boolean) => {
+		const published: string[] = [];
+		const deps = {
+			isPublished: async (
+				_n: string,
+				_v: string,
+				_f: unknown,
+				registry: { name: string },
+			) => onRegistry.has(registry.name),
+			publishTo: async (_p: Pkg, registry: { name: string }) => {
+				const ok = !(failMirror && registry === NPMJS_MIRROR);
+				if (ok) published.push(registry.name);
+				return { ok, output: ok ? '' : 'E500' };
+			},
+		};
+		return {
+			published,
+			result: publishPackage(
+				pkg,
+				deps as unknown as Parameters<typeof publishPackage>[1],
+			),
+		};
+	};
+
+	test('a mirror failure leaves the primary published, not failed', async () => {
+		const quiet = console.error;
+		console.error = () => {};
+		const { published, result } = run(new Set(), true);
+		const outcome = await result;
+		console.error = quiet;
+		expect(published).toEqual([NPMJS.name]);
+		expect(outcome.publishedHere).toBe(true);
+		expect(outcome.primaryFailed).toBe(false);
+		expect(outcome.failedHere).toBe(true);
+	});
+
+	test('a re-run skips npmjs and retries the mirror', async () => {
+		const { published, result } = run(new Set([NPMJS.name]), false);
+		const outcome = await result;
+		expect(published).toEqual([NPMJS_MIRROR.name]);
+		expect(outcome.failedHere).toBe(false);
 	});
 });

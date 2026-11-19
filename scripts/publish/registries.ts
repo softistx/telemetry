@@ -38,12 +38,26 @@ export const NPMJS: Registry = {
 	access: 'public',
 };
 
+/**
+ * The self-hosted registry as the mirror of an npmjs package: consumers route
+ * the whole `@softistx` scope to npm.softistx.com, so a package public on npmjs
+ * must be there too (softistx/nxgt-telemetry#51). Same URL as `SOFTISTX`, but
+ * the publish authenticates with `$NPM_REGISTRY_PUBLISH_TOKEN`, the org secret
+ * that has publish rights there (`NPM_REGISTRY_TOKEN` only installs), and the tarball keeps its public access.
+ */
+export const NPMJS_MIRROR: Registry = {
+	name: 'npm.softistx.com (mirror)',
+	url: SOFTISTX.url,
+	tokenEnv: 'NPM_REGISTRY_PUBLISH_TOKEN',
+	access: 'public',
+};
+
 /** The private packages' registries. */
 export const REGISTRIES: readonly Registry[] = [SOFTISTX, GITHUB_PACKAGES];
 
-/** A package whose `publishConfig.registry` is npmjs goes there alone; the others (and a manifest with no `publishConfig`) go to the private registries. */
+/** A package whose `publishConfig.registry` is npmjs goes to npmjs, then is mirrored to npm.softistx.com; the others (and a manifest with no `publishConfig`) go to the private registries. */
 export function registriesFor(pkg: Pick<Pkg, 'registry'>): readonly Registry[] {
-	return pkg.registry === NPMJS.url ? [NPMJS] : REGISTRIES;
+	return pkg.registry === NPMJS.url ? [NPMJS, NPMJS_MIRROR] : REGISTRIES;
 }
 
 /** `bun publish` flags: `--access=public` only for a registry that declares it (npmjs). */
