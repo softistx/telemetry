@@ -1,5 +1,11 @@
 # @nxgt/telemetry-httpyz
 
+## 0.3.3
+
+### Patch Changes
+
+- [#56](https://github.com/softistx/nxgt-telemetry/pull/56) [`187788f`](https://github.com/softistx/nxgt-telemetry/commit/187788f22c8bbc7a1420eb5b3446552ef18b4d27) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Published publicly on npmjs. These four packages were private on npm.softistx.com; they are now public on npmjs and install with a plain `bun add`. `@softistx/httpyz` is not on npmjs yet (softistx/nxgt-http#196): an app keeps its current `@softistx` scope route (npm.softistx.com proxies npmjs) until the switch for every app is announced.
+
 ## 0.3.2
 
 ### Patch Changes

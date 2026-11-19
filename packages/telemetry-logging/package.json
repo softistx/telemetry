@@ -1,6 +1,6 @@
 {
 	"name": "@softistx/telemetry-logging",
-	"version": "0.3.2",
+	"version": "0.3.3",
 	"description": "The winston bridge for @softistx/telemetry: trace ids on every line, winston lines into the pipeline, and telemetry signals into a winston already in place",
 	"license": "MIT",
 	"type": "module",

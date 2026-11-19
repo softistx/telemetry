@@ -1,6 +1,6 @@
 {
 	"name": "@softistx/telemetry-hono",
-	"version": "0.3.2",
+	"version": "0.3.3",
 	"description": "A Hono middleware for @softistx/telemetry: one server span per request, W3C traceparent continuation, and the route as the span name",
 	"license": "MIT",
 	"type": "module",
