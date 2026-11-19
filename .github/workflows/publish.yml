@@ -1,0 +1,54 @@
+name: Publish
+
+# The public packages (@softistx/telemetry, @softistx/telemetry-otlp) publish to
+# npmjs here only, from a tag. Versions are made locally
+# (`bun run changeset:version`, merged as a "Version packages" PR). The release
+# owner then tags from an up-to-date `develop` (`bunx changeset tag &&
+# git push --follow-tags`): a tag `v*` or `<pkg>@<x.y.z>` publishes every public
+# package whose version is not on npm yet. CI never tags. Several tags of one
+# commit share the sha concurrency group, so the commit publishes once.
+# scripts/publish.ts --only=npmjs skips versions already on npm and treats an
+# E409 "previously staged" as published. The private packages stay with
+# release.yml (npm.softistx.com).
+on:
+  push:
+    tags: ["v*", "**@*"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: publish-${{ github.sha }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish
+    # The runner comes from the repository or org variable CI_RUNNER_LIBS, JSON:
+    # a string or a label array; ubuntu-latest when unset.
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Only a commit already on develop publishes (a tag on a branch that was
+      # never reviewed must not reach npm).
+      - name: Require the commit on develop
+        run: |
+          git fetch origin develop
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/develop
+      # The install still reads @softistx/httpyz from npm.softistx.com.
+      - name: Setup
+        uses: ./.github/actions/setup
+        with:
+          token: ${{ secrets.NPM_REGISTRY_TOKEN }}
+      # Builds, checks the artifacts, then scripts/publish.ts --only=npmjs.
+      - name: Publish
+        run: bun run changeset:publish:npm
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

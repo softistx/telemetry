@@ -38,11 +38,12 @@ import { type Tarball, tarballProblems } from './tarball';
  *     publish without a word.
  *   - **test code**: a `*.spec.*`, a `*.test.*`, a snapshot, or a
  *     `<subject>.fixtures.*` file.
- *   - a **package not published privately to npm.softistx.com**: its
- *     `publishConfig` must name `https://npm.softistx.com` and
- *     `access: "restricted"`. `bun publish` reads the manifest, not the
- *     changeset config's `access`, and a package left on npmjs's defaults
- *     would be published where these packages must never go.
+ *   - a **package whose destination is not stated**: its `publishConfig`
+ *     must be private (`https://npm.softistx.com`, `access: "restricted"`) or
+ *     public (`https://registry.npmjs.org`, `access: "public"`, only
+ *     `@softistx/telemetry` and `-otlp`). `bun publish` reads the manifest,
+ *     not the changeset config's `access`, and a package left on npmjs's
+ *     defaults would be published where it may not go.
  */
 export async function manifestProblems(
 	tarballs: readonly Tarball[],
@@ -78,16 +79,33 @@ export async function manifestProblems(
 	return problems;
 }
 
-/** A package whose `publishConfig` does not send it, restricted, to npm.softistx.com. */
+const PRIVATE_ACCESS = {
+	registry: 'https://npm.softistx.com',
+	access: 'restricted',
+};
+const PUBLIC_ACCESS = {
+	registry: 'https://registry.npmjs.org',
+	access: 'public',
+};
+
+/** The two packages published publicly on npmjs; every other package is private. */
+export const PUBLIC_PACKAGES: ReadonlySet<string> = new Set([
+	'@softistx/telemetry',
+	'@softistx/telemetry-otlp',
+]);
+
+/** A package whose `publishConfig` is not the one its visibility requires. */
 export function accessProblems(manifest: Record<string, unknown>): string[] {
 	const name = manifest.name as string;
 	const config = manifest.publishConfig as Record<string, unknown> | undefined;
-	return config?.registry === 'https://npm.softistx.com' &&
-		config.access === 'restricted'
+	const isPublic = PUBLIC_PACKAGES.has(name);
+	const want = isPublic ? PUBLIC_ACCESS : PRIVATE_ACCESS;
+	return config?.registry === want.registry && config.access === want.access
 		? []
 		: [
-				`${name}: publishConfig must be { registry: "https://npm.softistx.com", access: "restricted" }; ` +
-					'these packages are private',
+				isPublic
+					? `${name}: publishConfig must be { registry: "https://registry.npmjs.org", access: "public" } (this package is public on npmjs)`
+					: `${name}: publishConfig must be { registry: "https://npm.softistx.com", access: "restricted" } (this package is private)`,
 			];
 }
 
