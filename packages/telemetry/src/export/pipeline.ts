@@ -91,10 +91,16 @@ export class Pipeline {
 	 */
 	async drain(): Promise<void> {
 		this.flush();
-		const drained = await Promise.race([
-			this.draining.then(() => true),
-			timeout(this.options.drainTimeout).then(() => false),
-		]);
+		const deadline = timeout(this.options.drainTimeout);
+		let drained: boolean;
+		try {
+			drained = await Promise.race([
+				this.draining.then(() => true),
+				deadline.promise.then(() => false),
+			]);
+		} finally {
+			deadline.cancel();
+		}
 		if (!drained) {
 			this.report(
 				new Error(
@@ -139,22 +145,26 @@ export class Pipeline {
 		// a SIGTERM handler open for ever, which is the failure this is for.
 		const deadline = timeout(this.options.drainTimeout);
 
-		const drained = await Promise.race([
-			this.draining.then(() => true),
-			deadline.then(() => false),
-		]);
+		try {
+			const drained = await Promise.race([
+				this.draining.then(() => true),
+				deadline.promise.then(() => false),
+			]);
 
-		if (!drained) {
-			this.report(
-				new Error(
-					`[telemetry] the backlog did not ship within ${this.options.drainTimeout}ms; closing anyway`,
-				),
-			);
+			if (!drained) {
+				this.report(
+					new Error(
+						`[telemetry] the backlog did not ship within ${this.options.drainTimeout}ms; closing anyway`,
+					),
+				);
+			}
+
+			// `closeExporters` never rejects, so racing it past the deadline leaves
+			// a promise nobody awaits rather than an unhandled rejection.
+			await Promise.race([this.closeExporters(), deadline.promise]);
+		} finally {
+			deadline.cancel();
 		}
-
-		// `closeExporters` never rejects, so racing it past the deadline leaves
-		// a promise nobody awaits rather than an unhandled rejection.
-		await Promise.race([this.closeExporters(), deadline]);
 	}
 
 	private async closeExporters(): Promise<void> {
@@ -178,9 +188,19 @@ export class Pipeline {
 	}
 }
 
-function timeout(milliseconds: number): Promise<void> {
-	return new Promise((resolve) => {
-		const timer = setTimeout(resolve, milliseconds);
+function timeout(milliseconds: number): {
+	promise: Promise<void>;
+	cancel: () => void;
+} {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const promise = new Promise<void>((resolve) => {
+		timer = setTimeout(resolve, milliseconds);
 		timer.unref?.();
 	});
+	return {
+		promise,
+		cancel: () => {
+			if (timer !== undefined) clearTimeout(timer);
+		},
+	};
 }
