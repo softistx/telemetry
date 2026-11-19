@@ -4,8 +4,8 @@ Logs and traces for a TypeScript service, without an OpenTelemetry SDK.
 
 | Package | | |
 | --- | --- | --- |
-| [`@softistx/telemetry`](packages/telemetry) | the core: `createTelemetry`, `span`, `continuing`, a logger whose events are declared rather than stringified, W3C `traceparent` propagation over `AsyncLocalStorage`, sampling decided once by the root, and a pipeline that never blocks the caller. No runtime dependency | [npm.softistx.com](https://npm.softistx.com/-/web/detail/@softistx/telemetry) |
-| [`@softistx/telemetry-otlp`](packages/telemetry-otlp) | an OTLP/HTTP exporter, JSON over `fetch`, with retry and gzip. Any collector that speaks OTLP takes it | [npm.softistx.com](https://npm.softistx.com/-/web/detail/@softistx/telemetry-otlp) |
+| [`@softistx/telemetry`](packages/telemetry) | the core: `createTelemetry`, `span`, `continuing`, a logger whose events are declared rather than stringified, W3C `traceparent` propagation over `AsyncLocalStorage`, sampling decided once by the root, and a pipeline that never blocks the caller. No runtime dependency | [npm](https://www.npmjs.com/package/@softistx/telemetry) |
+| [`@softistx/telemetry-otlp`](packages/telemetry-otlp) | an OTLP/HTTP exporter, JSON over `fetch`, with retry and gzip. Any collector that speaks OTLP takes it | [npm](https://www.npmjs.com/package/@softistx/telemetry-otlp) |
 | [`@softistx/telemetry-hono`](packages/telemetry-hono) | a Hono middleware: one span per request, wrapping the handler, `traceparent` in and out, `http.route` after routing | [npm.softistx.com](https://npm.softistx.com/-/web/detail/@softistx/telemetry-hono) |
 | [`@softistx/telemetry-httpyz`](packages/telemetry-httpyz) | the other half: a client span per outgoing call, with the current `traceparent` injected | [npm.softistx.com](https://npm.softistx.com/-/web/detail/@softistx/telemetry-httpyz) |
 | [`@softistx/telemetry-mongo`](packages/telemetry-mongo) | signals stored in MongoDB behind a TTL index, and command-level spans from the driver's own monitoring | [npm.softistx.com](https://npm.softistx.com/-/web/detail/@softistx/telemetry-mongo) |
@@ -22,8 +22,16 @@ events, sampling, exporters, the pipeline — with a short example for each.
 
 ## Installing
 
-The packages are private, on the self-hosted registry npm.softistx.com. Map the
-scope in `bunfig.toml` and export `NPM_REGISTRY_TOKEN`:
+`@softistx/telemetry` and `@softistx/telemetry-otlp` are public on npm. They
+install with no registry setup:
+
+```sh
+bun add @softistx/telemetry @softistx/telemetry-otlp
+```
+
+The other packages in this table (`-hono`, `-httpyz`, `-mongo`, `-logging`)
+are private, on the self-hosted registry npm.softistx.com: map the scope in
+`bunfig.toml` and export `NPM_REGISTRY_TOKEN`.
 
 ```toml
 [install.scopes]

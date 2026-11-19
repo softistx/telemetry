@@ -85,17 +85,29 @@ describe('accessProblems', () => {
 
 	test('refuses a package with no publishConfig', () => {
 		expect(accessProblems({ name: '@softistx/telemetry' })).toEqual([
-			'@softistx/telemetry: publishConfig must be { registry: "https://npm.softistx.com", access: "restricted" }; these packages are private',
+			'@softistx/telemetry: publishConfig must be { registry: "https://npm.softistx.com", access: "restricted" } (private) or { registry: "https://registry.npmjs.org", access: "public" } (public)',
 		]);
 	});
 
-	test('refuses a package left on npm as public', () => {
+	test('accepts a package published public to npmjs', () => {
 		expect(
 			accessProblems({
 				name: '@softistx/telemetry',
 				publishConfig: {
 					registry: 'https://registry.npmjs.org',
 					access: 'public',
+				},
+			}),
+		).toEqual([]);
+	});
+
+	test('refuses npmjs with restricted access', () => {
+		expect(
+			accessProblems({
+				name: '@softistx/telemetry',
+				publishConfig: {
+					registry: 'https://registry.npmjs.org',
+					access: 'restricted',
 				},
 			}),
 		).toHaveLength(1);

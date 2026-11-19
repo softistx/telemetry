@@ -7,8 +7,11 @@ import {
 	changesetsGitTagEvent,
 	GITHUB_PACKAGES,
 	inDependencyOrder,
+	isAlreadyPublishedError,
 	isPublished,
+	NPMJS,
 	type Pkg,
+	registriesFor,
 	SOFTISTX,
 } from './publish';
 
@@ -158,5 +161,37 @@ describe('isPublished', () => {
 		expect(
 			await isPublished('@softistx/a', '1.0.0', answer(404), GITHUB_PACKAGES),
 		).toBe(false);
+	});
+});
+
+describe('npmjs', () => {
+	test('a package whose publishConfig is npmjs goes there alone', () => {
+		expect(registriesFor({ registry: 'https://registry.npmjs.org' })).toEqual([
+			NPMJS,
+		]);
+		expect(registriesFor({ registry: 'https://npm.softistx.com' })).toEqual([
+			SOFTISTX,
+			GITHUB_PACKAGES,
+		]);
+	});
+
+	test('reads npmjs with no token', async () => {
+		process.env.NPM_TOKEN = '';
+		const fetcher = (async () =>
+			new Response(JSON.stringify({ versions: { '1.0.0': {} } }), {
+				status: 200,
+			})) as unknown as typeof fetch;
+		expect(await isPublished('@softistx/a', '1.0.0', fetcher, NPMJS)).toBe(
+			true,
+		);
+	});
+
+	test('E409 previously staged reads as published', () => {
+		expect(
+			isAlreadyPublishedError(
+				'npm error code E409\nnpm error 409 Conflict - Cannot publish over previously staged version 0.3.1',
+			),
+		).toBe(true);
+		expect(isAlreadyPublishedError('npm error code E403')).toBe(false);
 	});
 });
