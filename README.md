@@ -145,7 +145,7 @@ A change under `packages/` needs a changeset (`bun changeset`). Merging to
 `develop` opens a "Version packages" PR, and merging that PR publishes the four
 private packages. The two public ones (`@softistx/telemetry`,
 `@softistx/telemetry-otlp`) publish to npmjs from a tag, through `publish.yml`
-(`bun run changeset:publish:npm`).
+(`bun run changeset:publish:npm`), and are mirrored to npm.softistx.com.
 [AGENTS.md](AGENTS.md) explains why each of these steps exists.
 
 ## License

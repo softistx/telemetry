@@ -14,6 +14,7 @@ import {
 	isAlreadyPublishedError,
 	isPublished,
 	NPMJS,
+	NPMJS_MIRROR,
 	publishFlags,
 	REGISTRIES,
 	registriesFor,
@@ -183,10 +184,14 @@ describe('isPublished', () => {
 });
 
 describe('npmjs', () => {
-	test('a package whose publishConfig is npmjs goes there alone', () => {
+	test('a package whose publishConfig is npmjs goes there, then is mirrored to npm.softistx.com', () => {
 		expect(registriesFor({ registry: 'https://registry.npmjs.org' })).toEqual([
 			NPMJS,
+			NPMJS_MIRROR,
 		]);
+		expect(NPMJS_MIRROR.url).toBe(SOFTISTX.url);
+		expect(NPMJS_MIRROR.tokenEnv).toBe('NPM_REGISTRY_TOKEN');
+		expect(publishFlags(NPMJS_MIRROR)).toEqual(['--access=public']);
 		expect(registriesFor({ registry: 'https://npm.softistx.com' })).toEqual([
 			SOFTISTX,
 			GITHUB_PACKAGES,

@@ -29,8 +29,11 @@
  *
  * `@softistx/telemetry` and `@softistx/telemetry-otlp` are public on npmjs
  * (`publishConfig.registry` is npmjs, softistx/nxgt-telemetry#43): they go
- * there alone, with `$NPM_TOKEN`, from `publish.yml` (`--only=npmjs`); the
- * private packages keep the two registries above (`--only=private`).
+ * there with `$NPM_TOKEN`, then are mirrored as the same package to
+ * npm.softistx.com with `$NPM_REGISTRY_TOKEN` (consumers route the whole scope
+ * there, softistx/nxgt-telemetry#51), from `publish.yml` (`--only=npmjs`), each
+ * step skipped when the version is already on that registry; the private
+ * packages keep the two registries above (`--only=private`).
  *
  * Credentials never touch `~/.npmrc`: each publish gets a throwaway bunfig in
  * a private temp directory, removed straight after.
