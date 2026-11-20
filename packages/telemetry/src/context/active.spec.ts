@@ -2,10 +2,11 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import type { Exporter } from '../export/exporter';
 import type { Signal, SpanRecord } from '../model/signal';
 import { startSpan } from '../span/handle';
-import { span } from '../span/span';
+import { continuing, span } from '../span/span';
+import { spanSync } from '../span/sync';
 import { createTelemetry, uninstallTelemetry } from '../telemetry/telemetry';
 import { neverSample } from '../trace/sampler';
-import { activeSpan, withTelemetry } from './current';
+import { activeSpan, withAttributes, withTelemetry } from './current';
 
 afterEach(() => uninstallTelemetry());
 
@@ -111,5 +112,61 @@ describe('activeSpan', () => {
 			seen = activeSpan();
 		});
 		expect(seen).toBeUndefined();
+	});
+
+	test('survives withTelemetry and withAttributes inside a span', async () => {
+		const { telemetry, spans } = collecting();
+		await withTelemetry(telemetry, () =>
+			span('host', () => {
+				withTelemetry(telemetry, () => activeSpan()?.attribute('a', 1));
+				withAttributes({ x: 1 }, () => activeSpan()?.attribute('b', 2));
+			}),
+		);
+		const [host] = await spans();
+		expect(host?.attributes['a']).toBe(1);
+		expect(host?.attributes['b']).toBe(2);
+	});
+
+	test('two concurrent sibling tasks each see their own scope', async () => {
+		const { telemetry, spans } = collecting();
+		await withTelemetry(telemetry, () =>
+			Promise.all(
+				['one', 'two'].map((name) =>
+					span(name, async () => {
+						await Bun.sleep(name === 'one' ? 3 : 1);
+						activeSpan()?.attribute('who', name);
+					}),
+				),
+			),
+		);
+		for (const r of await spans()) expect(r.attributes['who']).toBe(r.name);
+	});
+
+	test('works in spanSync and continuing', async () => {
+		const { telemetry, spans } = collecting();
+		await withTelemetry(telemetry, async () => {
+			spanSync('sync', () => activeSpan()?.attribute('k', 's'));
+			await continuing(null, 'cont', () => activeSpan()?.attribute('k', 'c'));
+		});
+		const records = await spans();
+		expect(records.find((r) => r.name === 'sync')?.attributes['k']).toBe('s');
+		expect(records.find((r) => r.name === 'cont')?.attributes['k']).toBe('c');
+	});
+
+	test('a write after the span ended is dropped, and the scope is still returned', async () => {
+		const { telemetry, spans } = collecting();
+		let late: ReturnType<typeof activeSpan>;
+		await withTelemetry(telemetry, async () => {
+			await span('host', () => {
+				setTimeout(() => {
+					late = activeSpan();
+					late?.attribute('late', true);
+				}, 5);
+			});
+			await Bun.sleep(15);
+		});
+		expect(late).toBeDefined();
+		const [host] = await spans();
+		expect(host?.attributes['late']).toBeUndefined();
 	});
 });

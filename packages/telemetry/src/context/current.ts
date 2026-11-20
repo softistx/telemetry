@@ -67,6 +67,7 @@ export function withTelemetry<T>(telemetry: Telemetry, fn: () => T): T {
 		{
 			telemetry,
 			...(context?.span === undefined ? {} : { span: context.span }),
+			...(context?.scope === undefined ? {} : { scope: context.scope }),
 			attributes: context?.attributes ?? EMPTY_ATTRIBUTES,
 		},
 		fn,
@@ -101,7 +102,7 @@ export function withAttributes<T>(
 	);
 }
 
-/** The span open right here, if there is one. */
+/** The span open right here, if there is one: its ids, to **read**. To write onto it, use `activeSpan()`. */
 export function currentSpan(): SpanContext | undefined {
 	return currentContext()?.span;
 }
@@ -114,6 +115,12 @@ export function currentSpan(): SpanContext | undefined {
  * when its trace is not sampled, so
  * `activeSpan()?.attributes({ ... })` and `activeSpan()?.fail(error)` are
  * no-ops exactly when the span would emit nothing.
+ *
+ * **It is the host's span.** `fail`, `status` and `name` change what the host
+ * reports; a library should stick to `attribute(s)` and `event`, and leave
+ * failure to the host unless the error is the very operation the host span is
+ * about (the first failure wins). A write after the span ended is dropped
+ * silently, and `activeSpan()` in a late callback still returns the ended span.
  */
 export function activeSpan(): SpanScope | undefined {
 	const context = currentContext();
