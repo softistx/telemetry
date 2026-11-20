@@ -1,5 +1,12 @@
 # @nxgt/telemetry-otlp
 
+## 0.3.3
+
+### Patch Changes
+
+- Updated dependencies [[`cf70d7b`](https://github.com/softistx/nxgt-telemetry/commit/cf70d7b3578cef2c982bdd02c30cd15afc7473a6)]:
+  - @softistx/telemetry@0.5.0
+
 ## 0.3.2
 
 ### Patch Changes

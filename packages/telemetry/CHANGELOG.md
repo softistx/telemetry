@@ -1,5 +1,13 @@
 # @nxgt/telemetry
 
+## 0.5.0
+
+### Minor Changes
+
+- [#63](https://github.com/softistx/nxgt-telemetry/pull/63) [`cf70d7b`](https://github.com/softistx/nxgt-telemetry/commit/cf70d7b3578cef2c982bdd02c30cd15afc7473a6) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `activeSpan()` returns the writable `SpanScope` of the span open right here (the equivalent of OpenTelemetry's `getActiveSpan()`), so a library running under a host's span can set attributes, add events and record an exception on it. It is `undefined` when no span is open, nothing is installed or the trace is not sampled, so `activeSpan()?.attributes(...)` is a no-op then. `TelemetryContext` gains an optional `scope`.
+  
+  Use it to write attributes and events; `fail`, `status` and `name` change the host's span, so leave failure to the host unless the error is the operation that span is about. `currentSpan()` stays ids-only, to read. `stx-telemetry` (Kotlin): no Kotlin counterpart yet.
+
 ## 0.4.2
 
 ### Patch Changes
