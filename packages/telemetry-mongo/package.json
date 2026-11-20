@@ -1,6 +1,6 @@
 {
 	"name": "@softistx/telemetry-mongo",
-	"version": "0.3.3",
+	"version": "0.3.4",
 	"description": "MongoDB for @softistx/telemetry: an exporter that writes signals to a capped-by-TTL collection, and client spans from the driver's command monitoring",
 	"license": "MIT",
 	"type": "module",
