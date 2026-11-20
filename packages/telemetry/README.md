@@ -299,7 +299,7 @@ trace is **sampled**, and whether it arrived from another process (**remote**).
 It is what a `traceparent` header carries, and what a log attaches.
 
 ```ts
-currentSpan();
+currentSpan();   // ids only, to read; use `activeSpan()` to write onto the span
 // → { traceId: '4bf92f35…0e4736', spanId: '00f067aa0ba902b7', sampled: true, remote: false }
 ```
 
@@ -349,6 +349,29 @@ await span('request', {}, async () => {
 });
 currentSpan();                     // undefined: out here, nothing is open
 ```
+
+### Annotating the active span
+
+A library running under a host's span cannot open its own; it writes onto the
+one that is open, the equivalent of OpenTelemetry's `getActiveSpan()`.
+`activeSpan()` returns that span's `SpanScope`, or `undefined` when no span is
+open, when nothing is installed, or when the trace is not sampled, so optional
+chaining makes every call a no-op exactly when the span would emit nothing.
+
+```ts
+import { activeSpan } from '@softistx/telemetry';
+
+activeSpan()?.attributes({ 'graphql.operation.name': 'Orders', 'graphql.errors': 1 });
+activeSpan()?.event('masked', { code: 'INTERNAL' });
+activeSpan()?.fail(error); // exception.* on the span, status 'error'; the first failure wins
+```
+
+`activeSpan()` is for **writing**; `currentSpan()` returns ids only, to read.
+
+**It is the host's span.** `fail`, `status` and `name` change what the host
+reports. A library should use `attribute(s)` and `event`, and leave failure to
+the host unless the error is the operation the host span is about (the first
+failure wins).
 
 ### Attributes
 
@@ -838,10 +861,11 @@ somebody wrote it.
 | | |
 | --- | --- |
 | `currentSpan()`, `currentTraceparent()`, `currentAttributes()` | what is open right here |
+| `activeSpan()` | the open span's `SpanScope` to annotate (attributes, events, `fail`); `undefined` when none or not recording |
 | `withTelemetry(telemetry, fn)` | a different telemetry for the block; scope beats the installed default |
 | `withAttributes(record, fn)` | attributes inherited by every log and span inside |
 | `currentContext()`, `runWithContext(context, fn)`, `resolveTelemetry()` | the lower level, for an integration |
-| `TelemetryContext` | `{ telemetry, span?, attributes }` |
+| `TelemetryContext` | `{ telemetry, span?, scope?, attributes }` |
 
 ### Exporting
 
@@ -924,6 +948,9 @@ somebody wrote it.
 
 ## Traps
 
+- **A write after the span ended is dropped silently**, and `activeSpan()` in a
+  late callback (a timer, an event handler) still returns the ended span: its
+  record is already emitted, so what you set there is lost.
 - **A `startSpan` handle that is never ended is never emitted.** Nothing flushes
   it for you: end it when the stream finishes, errors or is aborted. `end()` is
   idempotent, so ending from several of those paths is safe.

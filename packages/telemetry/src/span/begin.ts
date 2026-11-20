@@ -71,7 +71,7 @@ export function begin<S extends Span>(
 
 	return {
 		scope,
-		context: { telemetry, span: context, attributes: inherited },
+		context: { telemetry, span: context, scope, attributes: inherited },
 		finish() {
 			if (!context.sampled) return;
 			try {

@@ -5,6 +5,7 @@ import {
 	EMPTY_ATTRIBUTES,
 	mergeAttributes,
 } from '../attributes/attributes';
+import type { SpanScope } from '../span/scope';
 import { installedTelemetry, type Telemetry } from '../telemetry/telemetry';
 import { renderTraceparent, type SpanContext } from '../trace/ids';
 
@@ -16,6 +17,8 @@ export interface TelemetryContext {
 	readonly telemetry: Telemetry;
 	/** Absent between `withTelemetry` and the first `span`. */
 	readonly span?: SpanContext;
+	/** The open span's writable side, for `activeSpan()`. Absent with `span`. */
+	readonly scope?: SpanScope;
 	readonly attributes: Attributes;
 }
 
@@ -64,6 +67,7 @@ export function withTelemetry<T>(telemetry: Telemetry, fn: () => T): T {
 		{
 			telemetry,
 			...(context?.span === undefined ? {} : { span: context.span }),
+			...(context?.scope === undefined ? {} : { scope: context.scope }),
 			attributes: context?.attributes ?? EMPTY_ATTRIBUTES,
 		},
 		fn,
@@ -98,9 +102,29 @@ export function withAttributes<T>(
 	);
 }
 
-/** The span open right here, if there is one. */
+/** The span open right here, if there is one: its ids, to **read**. To write onto it, use `activeSpan()`. */
 export function currentSpan(): SpanContext | undefined {
 	return currentContext()?.span;
+}
+
+/**
+ * The open span's scope, to annotate it from code that did not open it: the
+ * equivalent of OpenTelemetry's `getActiveSpan()`.
+ *
+ * `undefined` when no span is open, when it is detached (nothing installed) and
+ * when its trace is not sampled, so
+ * `activeSpan()?.attributes({ ... })` and `activeSpan()?.fail(error)` are
+ * no-ops exactly when the span would emit nothing.
+ *
+ * **It is the host's span.** `fail`, `status` and `name` change what the host
+ * reports; a library should stick to `attribute(s)` and `event`, and leave
+ * failure to the host unless the error is the very operation the host span is
+ * about (the first failure wins). A write after the span ended is dropped
+ * silently, and `activeSpan()` in a late callback still returns the ended span.
+ */
+export function activeSpan(): SpanScope | undefined {
+	const context = currentContext();
+	return context?.span?.sampled === true ? context.scope : undefined;
 }
 
 /** The header to send with an outgoing call, so the trace continues. */

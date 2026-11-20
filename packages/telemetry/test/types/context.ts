@@ -4,6 +4,7 @@
  */
 
 import {
+	activeSpan,
 	currentSpan,
 	withAttributes,
 	withTelemetry,
@@ -79,3 +80,8 @@ const spanId = currentSpan()?.spanId;
 const required: string = currentSpan().spanId;
 void spanId;
 void required;
+
+// The active span may not be there either; optional chaining is the no-op.
+activeSpan()?.attributes({ route: '/orders' });
+// @ts-expect-error — there may be no active span
+activeSpan().fail(new Error('x'));
