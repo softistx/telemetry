@@ -350,6 +350,22 @@ await span('request', {}, async () => {
 currentSpan();                     // undefined: out here, nothing is open
 ```
 
+### Annotating the active span
+
+A library running under a host's span cannot open its own; it writes onto the
+one that is open, the equivalent of OpenTelemetry's `getActiveSpan()`.
+`activeSpan()` returns that span's `SpanScope`, or `undefined` when no span is
+open, when nothing is installed, or when the trace is not sampled, so optional
+chaining makes every call a no-op exactly when the span would emit nothing.
+
+```ts
+import { activeSpan } from '@softistx/telemetry';
+
+activeSpan()?.attributes({ 'graphql.operation.name': 'Orders', 'graphql.errors': 1 });
+activeSpan()?.event('masked', { code: 'INTERNAL' });
+activeSpan()?.fail(error); // exception.* on the span, status 'error'; the first failure wins
+```
+
 ### Attributes
 
 Key–value pairs describing a signal, where a value is a **scalar or a list of
@@ -838,6 +854,7 @@ somebody wrote it.
 | | |
 | --- | --- |
 | `currentSpan()`, `currentTraceparent()`, `currentAttributes()` | what is open right here |
+| `activeSpan()` | the open span's `SpanScope` to annotate (attributes, events, `fail`); `undefined` when none or not recording |
 | `withTelemetry(telemetry, fn)` | a different telemetry for the block; scope beats the installed default |
 | `withAttributes(record, fn)` | attributes inherited by every log and span inside |
 | `currentContext()`, `runWithContext(context, fn)`, `resolveTelemetry()` | the lower level, for an integration |
