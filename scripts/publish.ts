@@ -17,8 +17,8 @@
  * `bunx changeset tag && git push --follow-tags` before this runs (the tag
  * triggers `publish.yml`).
  *
- * One registry: every package is public on npmjs (`publishConfig` is
- * `{ registry: "https://registry.npmjs.org", access: "public" }`) and goes
+ * One registry: every package is private on npmjs (`publishConfig` is
+ * `{ registry: "https://registry.npmjs.org", access: "restricted" }`) and goes
  * there with `$NPM_TOKEN`, from `publish.yml` only. A version already on npm is
  * skipped, and an E409 "previously staged" counts as published, so a re-run
  * after a partial failure finishes the rest.

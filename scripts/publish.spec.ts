@@ -108,9 +108,9 @@ describe('isPublished', () => {
 });
 
 describe('publishFlags', () => {
-	test('--access=public, --dry-run first', () => {
-		expect(publishFlags(NPMJS)).toEqual(['--access=public']);
-		expect(publishFlags(NPMJS, true)).toEqual(['--dry-run', '--access=public']);
+	test('--access=restricted, --dry-run first', () => {
+		expect(publishFlags(NPMJS)).toEqual(['--access=restricted']);
+		expect(publishFlags(NPMJS, true)).toEqual(['--dry-run', '--access=restricted']);
 	});
 });
 

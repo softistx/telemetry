@@ -24,6 +24,10 @@ concurrency:
 # suite takes seconds, so there is no affected-package selection: the one job
 # runs everything. The newest-peers matrix, which installs versions bun.lock
 # does not hold, moved to nightly.yml.
+# Reads @softistx from npmjs (bunfig.toml), softistx/plugins#233.
+env:
+  NPM_SOFTISTX_READ_TOKEN: ${{ secrets.NPM_TOKEN }}
+
 jobs:
   ci:
     name: CI

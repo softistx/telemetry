@@ -40,7 +40,7 @@ import { type Tarball, tarballProblems } from './tarball';
  *     `<subject>.fixtures.*` file.
  *   - a **package whose destination is not stated**: every package is public
  *     on npmjs, so its `publishConfig` must be exactly
- *     `{ registry: "https://registry.npmjs.org", access: "public" }`.
+ *     `{ registry: "https://registry.npmjs.org", access: "restricted" }`.
  *     `bun publish` reads the manifest, not the changeset config's `access`.
  */
 export async function manifestProblems(
@@ -79,7 +79,7 @@ export async function manifestProblems(
 
 const PUBLIC_ACCESS = {
 	registry: 'https://registry.npmjs.org',
-	access: 'public',
+	access: 'restricted',
 };
 
 /** A package whose `publishConfig` is not public on npmjs. */
@@ -91,7 +91,7 @@ export function accessProblems(manifest: Record<string, unknown>): string[] {
 		config.access === PUBLIC_ACCESS.access
 		? []
 		: [
-				`${name}: publishConfig must be { registry: "https://registry.npmjs.org", access: "public" } (every package is public on npmjs)`,
+				`${name}: publishConfig must be { registry: "https://registry.npmjs.org", access: "restricted" } (every package is private on npmjs)`,
 			];
 }
 

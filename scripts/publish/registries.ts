@@ -6,11 +6,11 @@ export type Registry = {
 	/** Reads need no token (a public registry); only the publish does. */
 	anonymousRead?: boolean;
 	/** `bun publish --access` for this registry. */
-	access?: 'public';
+	access?: 'restricted';
 };
 
 /**
- * The only registry: every package is public on npmjs. Published by
+ * The only registry: every package is private on npmjs. Published by
  * `publish.yml` only, with the org secret `NPM_TOKEN`.
  */
 export const NPMJS: Registry = {
@@ -18,10 +18,10 @@ export const NPMJS: Registry = {
 	url: 'https://registry.npmjs.org',
 	tokenEnv: 'NPM_TOKEN',
 	anonymousRead: true,
-	access: 'public',
+	access: 'restricted',
 };
 
-/** `bun publish` flags: `--dry-run` when asked, and `--access=public`. */
+/** `bun publish` flags: `--dry-run` when asked, and `--access=restricted`. */
 export function publishFlags(registry: Registry, dryRun = false): string[] {
 	return [
 		...(dryRun ? ['--dry-run'] : []),
