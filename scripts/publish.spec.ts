@@ -110,7 +110,10 @@ describe('isPublished', () => {
 describe('publishFlags', () => {
 	test('--access=restricted, --dry-run first', () => {
 		expect(publishFlags(NPMJS)).toEqual(['--access=restricted']);
-		expect(publishFlags(NPMJS, true)).toEqual(['--dry-run', '--access=restricted']);
+		expect(publishFlags(NPMJS, true)).toEqual([
+			'--dry-run',
+			'--access=restricted',
+		]);
 	});
 });
 
@@ -140,6 +143,7 @@ describe('publishPackage', () => {
 		const calls: string[] = [];
 		const deps = {
 			isPublished: async () => already,
+			sleep: async () => {},
 			publishTo: async (_p: Pkg, registry: { name: string }) => {
 				calls.push(registry.name);
 				return result;
@@ -188,6 +192,7 @@ describe('publishPackage', () => {
 			isPublished: async () => {
 				throw new Error('@softistx/a: npmjs answered 403');
 			},
+			sleep: async () => {},
 			publishTo: async () => ({ ok: true, output: '' }),
 		};
 		await expect(

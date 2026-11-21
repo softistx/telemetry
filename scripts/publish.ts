@@ -44,6 +44,7 @@ import {
 	publishFlags,
 	type Registry,
 } from './publish/registries';
+import { publishWithRetry } from './publish/retry';
 
 /**
  * `bun publish` to npmjs. The scope's url and token come from a throwaway
@@ -97,13 +98,19 @@ export type Outcome = {
 	failed: boolean;
 };
 
-/** Publishes one package to npmjs, skipping a version already there. */
+/**
+ * Publishes one package to npmjs, skipping a version already there. A
+ * transient npmjs failure is retried (see `publish/retry.ts`); a version that
+ * landed despite the error counts as published.
+ */
 export async function publishPackage(
 	pkg: Pkg,
 	deps: {
 		isPublished: typeof isPublished;
 		publishTo: typeof publishTo;
-	} = { isPublished, publishTo },
+		/** The wait between two attempts of a transient failure. */
+		sleep: (ms: number) => Promise<void>;
+	} = { isPublished, publishTo, sleep: (ms) => Bun.sleep(ms) },
 ): Promise<Outcome> {
 	if (await deps.isPublished(pkg.name, pkg.version, fetch, NPMJS)) {
 		console.log(
@@ -111,7 +118,20 @@ export async function publishPackage(
 		);
 		return { published: false, failed: false };
 	}
-	const { ok, output } = await deps.publishTo(pkg, NPMJS);
+	const { ok, output, landed } = await publishWithRetry(
+		pkg,
+		NPMJS,
+		() => deps.publishTo(pkg, NPMJS),
+		{
+			sleep: deps.sleep,
+			isPublished: (p, r) => deps.isPublished(p.name, p.version, fetch, r),
+			log: (line) => console.error(line),
+		},
+	);
+	if (landed) {
+		console.log(`  published ${pkg.name}@${pkg.version} to ${NPMJS.name}`);
+		return { published: true, failed: false };
+	}
 	if (!ok && isAlreadyPublishedError(output)) {
 		console.log(
 			`  skipped   ${pkg.name}@${pkg.version} on ${NPMJS.name} (already published, staged)`,
