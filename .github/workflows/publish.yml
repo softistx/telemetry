@@ -1,6 +1,6 @@
 name: Publish
 
-# Every package is public on npmjs and publishes ONLY here, with the org secret
+# Every package is private on npmjs and publishes ONLY here, with the org secret
 # NPM_TOKEN, from a tag. Versions are made locally
 # (`bun run changeset:version`, merged as a "Version packages" PR). The release
 # owner then tags from an up-to-date `develop` (`bunx changeset tag &&
@@ -22,6 +22,10 @@ concurrency:
 
 permissions:
   contents: read
+
+# Reads @softistx from npmjs (bunfig.toml), softistx/plugins#233.
+env:
+  NPM_SOFTISTX_READ_TOKEN: ${{ secrets.NPM_TOKEN }}
 
 jobs:
   publish:

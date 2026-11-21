@@ -18,6 +18,10 @@ concurrency:
   group: nightly
   cancel-in-progress: false
 
+# Reads @softistx from npmjs (bunfig.toml), softistx/plugins#233.
+env:
+  NPM_SOFTISTX_READ_TOKEN: ${{ secrets.NPM_TOKEN }}
+
 jobs:
   # The pull request's job (ci.yml) runs the same steps. This one exists to
   # warm develop's caches for the pull requests: no run on a push to `develop`
