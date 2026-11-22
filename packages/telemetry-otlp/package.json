@@ -32,7 +32,7 @@
 	],
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/softistx/nxgt-telemetry.git",
+		"url": "git+https://github.com/softistx/telemetry.git",
 		"directory": "packages/telemetry-otlp"
 	},
 	"publishConfig": {

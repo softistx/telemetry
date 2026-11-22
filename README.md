@@ -1,4 +1,4 @@
-# nxgt-telemetry
+# telemetry
 
 Logs and traces for a TypeScript service, without an OpenTelemetry SDK.
 
