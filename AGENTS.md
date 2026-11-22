@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for any coding agent working in `nxgt-telemetry`.
+Instructions for any coding agent working in `telemetry`.
 
 ## What this repository is
 
@@ -143,7 +143,7 @@ The residual risk is real and worth knowing: a consumer who pins
 `@softistx/telemetry` to a range that stops overlapping gets **two** copies, two
 storages, and `currentSpan()` answering `undefined` inside a span — with no
 error message, because nothing is wrong at the type level. The core is on npmjs now, so a required peer is allowed and is the better
-answer; moving to it is a follow-up, softistx/nxgt-telemetry#57, not decided here.
+answer; moving to it is a follow-up, softistx/telemetry#57, not decided here.
 
 - **The core's `dependencies` is empty and stays empty**, and so is its
   `devDependencies` apart from `@types/bun`. [Standard
@@ -378,7 +378,7 @@ opens it and publishes nothing). Merging that PR and tagging publishes to npmjs.
   General → Workflow permissions: *Read and write*, plus *Allow GitHub Actions
   to create and approve pull requests*. The organisation setting does not
   propagate. To check it:
-  `gh api /repos/softistx/nxgt-telemetry/actions/permissions/workflow`.
+  `gh api /repos/softistx/telemetry/actions/permissions/workflow`.
 - **Siblings are depended on by `workspace:^`, never `workspace:*`**, which
   publishes as an exact version and gives a consumer two copies of the core —
   and two copies means two `AsyncLocalStorage` instances, so the second one's
