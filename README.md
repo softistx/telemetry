@@ -119,7 +119,7 @@ you do not use.
 
 ## Development
 
-Bun 1.4.2.
+Bun 1.4.5.
 
 ```sh
 bun install
