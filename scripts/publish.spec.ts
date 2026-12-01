@@ -108,11 +108,11 @@ describe('isPublished', () => {
 });
 
 describe('publishFlags', () => {
-	test('--access=restricted, --dry-run first', () => {
-		expect(publishFlags(NPMJS)).toEqual(['--access=restricted']);
+	test('--access=public, --dry-run first', () => {
+		expect(publishFlags(NPMJS)).toEqual(['--access=public']);
 		expect(publishFlags(NPMJS, true)).toEqual([
 			'--dry-run',
-			'--access=restricted',
+			'--access=public',
 		]);
 	});
 });

@@ -73,7 +73,7 @@ describe('manifestShapeProblems', () => {
 describe('accessProblems', () => {
 	const publicConfig = {
 		registry: 'https://registry.npmjs.org',
-		access: 'restricted',
+		access: 'public',
 	};
 
 	test('accepts the public npmjs config on every package', () => {
@@ -93,11 +93,11 @@ describe('accessProblems', () => {
 				name: '@softistx/telemetry-mongo',
 				publishConfig: {
 					registry: 'https://npm.softistx.com',
-					access: 'restricted',
+					access: 'public',
 				},
 			}),
 		).toEqual([
-			'@softistx/telemetry-mongo: publishConfig must be { registry: "https://registry.npmjs.org", access: "restricted" } (every package is private on npmjs)',
+			'@softistx/telemetry-mongo: publishConfig must be { registry: "https://registry.npmjs.org", access: "public" } (every package is public on npmjs)',
 		]);
 	});
 
@@ -107,11 +107,11 @@ describe('accessProblems', () => {
 		);
 	});
 
-	test('refuses npmjs with public access', () => {
+	test('refuses npmjs with restricted access', () => {
 		expect(
 			accessProblems({
 				name: '@softistx/telemetry',
-				publishConfig: { ...publicConfig, access: 'public' },
+				publishConfig: { ...publicConfig, access: 'restricted' },
 			}),
 		).toHaveLength(1);
 	});

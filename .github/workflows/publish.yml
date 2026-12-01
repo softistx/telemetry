@@ -1,6 +1,6 @@
 name: Publish
 
-# Every package is private on npmjs and publishes ONLY here, with the org secret
+# Every package is public on npmjs and publishes ONLY here, with the org secret
 # NPM_TOKEN, from a tag. Versions are made locally
 # (`bun run changeset:version`, merged as a "Version packages" PR). The release
 # owner then tags from an up-to-date `develop` (`bunx changeset tag &&
