@@ -1,5 +1,11 @@
 # @nxgt/telemetry
 
+## 0.5.1
+
+### Patch Changes
+
+- [#79](https://github.com/softistx/telemetry/pull/79) [`e372f07`](https://github.com/softistx/telemetry/commit/e372f078f9c4c568dbcb9fde88cae386b201ceda) Thanks [@SteveGT96](https://github.com/SteveGT96)! - publish publicly on npmjs
+
 ## 0.5.0
 
 ### Minor Changes
