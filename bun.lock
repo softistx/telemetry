@@ -14,7 +14,7 @@
     },
     "packages/telemetry": {
       "name": "@softistx/telemetry",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "devDependencies": {
         "@types/bun": "^1.4.5",
       },
@@ -27,7 +27,7 @@
     },
     "packages/telemetry-hono": {
       "name": "@softistx/telemetry-hono",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "dependencies": {
         "@softistx/telemetry": "workspace:^",
       },
@@ -46,7 +46,7 @@
     },
     "packages/telemetry-httpyz": {
       "name": "@softistx/telemetry-httpyz",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "dependencies": {
         "@softistx/telemetry": "workspace:^",
       },
@@ -65,7 +65,7 @@
     },
     "packages/telemetry-logging": {
       "name": "@softistx/telemetry-logging",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "dependencies": {
         "@softistx/telemetry": "workspace:^",
       },
@@ -85,7 +85,7 @@
     },
     "packages/telemetry-mongo": {
       "name": "@softistx/telemetry-mongo",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "dependencies": {
         "@softistx/telemetry": "workspace:^",
       },
@@ -105,7 +105,7 @@
     },
     "packages/telemetry-otlp": {
       "name": "@softistx/telemetry-otlp",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@softistx/telemetry": "workspace:^",
       },
