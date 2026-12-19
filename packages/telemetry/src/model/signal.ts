@@ -40,11 +40,7 @@ export function meetsSeverity(severity: Severity, minimum: Severity): boolean {
 }
 
 export type SpanKind =
-	| 'internal'
-	| 'server'
-	| 'client'
-	| 'producer'
-	| 'consumer';
+	'internal' | 'server' | 'client' | 'producer' | 'consumer';
 
 export const SPAN_KIND_NUMBER: Readonly<Record<SpanKind, number>> =
 	Object.freeze({
