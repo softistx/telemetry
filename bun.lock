@@ -85,7 +85,7 @@
     },
     "packages/telemetry-mongo": {
       "name": "@softistx/telemetry-mongo",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "dependencies": {
         "@softistx/telemetry": "workspace:^",
       },
