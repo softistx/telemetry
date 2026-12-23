@@ -300,10 +300,10 @@ key in `exports`.
   lockfile: the version each peer resolved to at the last install.
   `scripts/newest-peers.ts`, a byte copy of nxgt-data's (softistx/nxgt-data,
   after alxia's), rewrites every manifest that installs a peer to the newest
-  end of its range (`hono` `^4.8.0`, `mongodb` `>=7.0.0 <8`, `winston`,
+  end of its range (`hono` `^4.8.0`, `mongodb` `>=7.0.0 <9`, `winston`,
   `@softistx/httpyz`, `typescript` `^7.0.0`), and the job then deletes `bun.lock`,
   installs, builds, typechecks, tests (the mongod cache included) and verifies
-  the artifacts. It is green today against hono 4.13.13 and mongodb 7.7.0. An
+  the artifacts. It is green today against hono 4.13.13 and mongodb 8.0.0. An
   upstream release can turn it red with no change here, which is its job: read
   the failing step and, if a peer range no longer holds, narrow it or fix the
   code as a package change with a changeset. It is not a required check. The
