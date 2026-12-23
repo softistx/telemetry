@@ -1,5 +1,13 @@
 # @nxgt/telemetry-mongo
 
+## 0.3.6
+
+### Patch Changes
+
+- [#87](https://github.com/softistx/telemetry/pull/87) [`a408422`](https://github.com/softistx/telemetry/commit/a408422cfc3f0eaa834f4d4f20b871727f8c78e0) Thanks [@SteveGT96](https://github.com/SteveGT96)! - The `mongodb` peer now accepts driver 8 (`>=7.0.0 <9`). `instrumentMongo` and
+  `mongoExporter` need no change: driver 8 emits the same command monitoring
+  events. Driver 8 itself asks for Node.js 22.24 or newer.
+
 ## 0.3.5
 
 ### Patch Changes
