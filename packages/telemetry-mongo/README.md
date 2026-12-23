@@ -185,7 +185,7 @@ full of them is a trace nobody reads.
 - **The duration is the driver's, not the wall clock.** It is closer to what
   the server spent, so the start is derived from the end rather than measured
   across a busy event loop.
-- **`mongodb` is an optional peer, and the driver is imported lazily.** Nothing
+- **`mongodb` is an optional peer (`>=7.0.0 <9`, driver 7 or 8), and the driver is imported lazily.** Nothing
   loads it until the `uri` form opens a pool, so this package installs in an
   application that has the exporter's sibling and no driver at all.
 
