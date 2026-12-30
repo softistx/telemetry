@@ -1,5 +1,14 @@
 # @nxgt/telemetry-mongo
 
+## 0.4.1
+
+### Patch Changes
+
+- [#93](https://github.com/softistx/telemetry/pull/93) [`d021731`](https://github.com/softistx/telemetry/commit/d0217313a587c72cd6b8ef2c336e090e61b834d5) Thanks [@SteveGT96](https://github.com/SteveGT96)! - The declarations now import each other with the `.js` extension, so a project
+  that resolves modules with `nodenext` finds every exported name (before, they
+  failed with TS2305 "has no exported member"). Declaration maps are no longer
+  shipped. Nothing to change in your code.
+
 ## 0.4.0
 
 ### Minor Changes
