@@ -61,6 +61,9 @@ jobs:
         run: bun run build
       - name: Type checking
         run: bun run typecheck
+      # After the build: a sibling's types come from its dist/.
+      - name: Floating promises
+        run: bun run lint:promises
       # @softistx/telemetry-mongo's specs start a real mongod: retention is a TTL
       # index, and nothing fake answers how Mongo refuses to redefine one.
       # mongodb-memory-server downloads the binary on the first start; the

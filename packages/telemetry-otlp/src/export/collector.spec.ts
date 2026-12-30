@@ -61,8 +61,8 @@ beforeAll(() => {
 	endpoint = `http://localhost:${server.port}`;
 });
 
-afterAll(() => {
-	server.stop(true);
+afterAll(async () => {
+	await server.stop(true);
 });
 
 function reset(): void {

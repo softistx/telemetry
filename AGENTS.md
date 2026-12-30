@@ -226,8 +226,12 @@ Every package is built by the root `build.ts`, as `bun run ../../build.ts`:
   what two entry points share in a chunk both import — without it a subpath
   would carry its own copy of an error class, which an `instanceof` against the
   one from the root export rejects.
-- **Declarations**, from `tsc --emitDeclarationOnly` against
-  `tsconfig.build.json`, which excludes `*.spec.ts` and `test/`.
+- **Declarations**, from the same build (`dts: true`, Bun 1.5 or later): one
+  `.d.ts` per source file the entry points reach, so no spec and no test, its
+  relative imports ending in `.js` so that `nodenext` resolves them. No
+  declaration map. The `.aot.ts` files Bun writes beside them are removed, and
+  `tarball.ts` refuses a tarball holding one. A hand-written `.d.ts` under
+  `src/` is copied, its relative imports spelled with their extension.
 
 Entry points are declared under `nxgt.entrypoints`, and each one needs a matching
 key in `exports`.
@@ -267,10 +271,11 @@ key in `exports`.
     consumer who installs one package alone.
   - `types.ts`, served by `resolve-types.ts`, reads each `.d.ts` import's types. every package a built declaration file names must resolve types for a consumer, either its own or an `@types` package (`@scope/x` → `@types/scope__x`) in `dependencies`, `peerDependencies` or `optionalDependencies`, found in the install by Node's lookup (`<package>: dist/<file> imports "<specifier>", which ships no types, and @types/<name> is not declared`). Its own types are read for the import's subpath, close to how tsc under `bundler`, Bun's resolution, reads them, not by tsc itself: with `exports`, only that subpath's entry counts (the exact key, then the longest `*` pattern, the longer key at a tie), and in it only the conditions tsc matches there (`import`, `types`, `types@…` and `default`, in order, stopping at a `null`), never `node`, which only `node16` adds, nor `require` or `browser`. A target passes as a declaration file or TypeScript source that is there, or with a declaration file beside it (`.d.mts` beside `.mjs`). yargs 18 types `./browser` alone, so `yargs` itself fails. Without `exports`, `types`, `typings`, `main` or an `index.d.ts`, an extensionless path read as `<path>.d.ts` or `<path>/index.d.ts`; a `typesVersions` there counts as typed unresolved, since its ranges match the consumer's TypeScript. An `@types` left in `devDependencies` passes everything else, since the workspace installs it, and gives a consumer TS7016, or a silent `any` under `skipLibCheck`: nxgt-core's `@nxgt/shared` shipped that with `nodemailer` (softistx/nxgt-core#194). The runtime's own (`bun`, `bun:*`, Node's built-ins, `/// <reference types="node" />`) is exempt: every package here targets Bun and lists `@types/bun` as a devDependency only, as in all five repositories, so the consumer's own `@types/bun` or `@types/node` supplies them, and an `@types/node` dependency would pin one on every consumer. A package the install does not hold (an optional peer on no registry) is printed as `skip`, not failed. Like `imports.ts`, it reads `.d.ts` files only, not a `.d.mts` or `.d.cts` a build emits.
   - `emit.ts` emits the declarations of each package's `test/declarations/*.ts`
-    against the install, under a consumer's settings, to catch TS2883 (a type a
-    `.d.ts` must name and the entry does not export). **No package here holds a
-    `test/declarations/` folder yet, so this stage has nothing to compile**; a
-    builder whose type an app exports gets a case there.
+    against the install, under a consumer's settings, twice: with `bundler`
+    resolution and with `nodenext`. It catches TS2883 (a type a `.d.ts` must
+    name and the entry does not export) and, under `nodenext` only, TS2305 (a
+    declaration import Node cannot resolve). Every package holds one fixture;
+    a builder whose type an app exports gets a case there.
 
   `registry.ts` asks npm whether a peer exists (a required peer must be on npmjs). `changeset:publish` runs all of
   it, so a release cannot skip it. On the first run here every stage passed with
@@ -315,9 +320,12 @@ key in `exports`.
 ## Tests
 
 - **Specs are `*.spec.ts`, next to the code they test**, run by `bun test src`.
+- **`typecheck` is `bun check --no-script`** (Bun's own TypeScript; `typescript`
+  stays for editors and `emit.ts`). `bun run lint:promises`, part of `lint` and
+  of CI, fails a promise nobody awaits.
 - **Type tests are `test/types/*.ts`**, checked by the package's `typecheck` and
   never run. A call that must not compile carries `// @ts-expect-error`; if it
-  compiles, tsc fails on the unused directive. A public function that can refuse
+  compiles, the check fails on the unused directive. A public function that can refuse
   an argument needs one.
 - **`@softistx/telemetry-mongo`'s specs run against a real mongod**, started by
   `mongodb-memory-server-core`, version pinned in `test/server.ts` and the
@@ -346,7 +354,7 @@ opens it and publishes nothing). Merging that PR and tagging publishes to npmjs.
   except on `changeset-release/develop`.
 - **`bun publish`, not `changeset publish`.** `scripts/publish.ts` publishes in
   dependency order and skips versions already on npm, reading an E409
-  "previously staged" as published. It makes no tag: the release owner tags
+  "previously staged" or a 403 "previously published" as published. It makes no tag: the release owner tags
   from `develop` (`bunx changeset tag && git push --follow-tags`) before the
   publish run.
 - **A transient npmjs failure is retried**: "Failed to save packument", a 5xx
@@ -355,8 +363,8 @@ opens it and publishes nothing). Merging that PR and tagging publishes to npmjs.
   mirrored from softistx/nxgt-data#461 and softistx/nxgt-janus#1032). Before
   each retry the registry is asked again (once more after the last attempt), so
   a publish that landed counts as published. A 401, 403, 404 or 409 is never
-  retried, whatever digits a version or a file count adds; the E409 "previously
-  staged" detection stays `isAlreadyPublishedError` in `registries.ts`.
+  retried, whatever digits a version or a file count adds; the "already there"
+  detection (E409 or 403) stays `isAlreadyPublishedError` in `registries.ts`.
 - **Every package publishes to npmjs only, from `publish.yml` only** (org secret
   `NPM_TOKEN`; no `environment`, no local publish, no other registry): on a tag
   (`v*`, `**@*`), a published release or `workflow_dispatch`, it runs
