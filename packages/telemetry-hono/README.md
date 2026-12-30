@@ -8,6 +8,9 @@ logs carrying the request's trace id.
 bun add @softistx/telemetry @softistx/telemetry-hono hono
 ```
 
+`@softistx/telemetry` is a required peer (`>=0.5.1 <1.0.0`): the application
+holds one copy of it, so one current span.
+
 ```ts
 import { Hono } from 'hono';
 import { telemetry } from '@softistx/telemetry-hono';
@@ -181,6 +184,10 @@ both are typed in a handler that imports nothing from here. `c.get('span')` is
 - **A hook that throws costs its own answer and nothing else.** `traced` falls
   back to tracing, `spanName` and `route` to the defaults. A predicate that
   raises must not turn observability into an outage.
+
+## More
+
+Every error by its message: [troubleshooting](docs/troubleshooting.md). The index of pages: [docs](docs/README.md). Both ship in the package.
 
 ## License
 

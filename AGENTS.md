@@ -125,25 +125,23 @@ and the READMEs say so.
    └─ @softistx/telemetry-logging
 ```
 
-**There are no cycles and there must not be one.** An integration depends on the
-core by `workspace:^` and imports it by its published name; there is no tsconfig
-`paths` to it and no relative import into it. **One integration never imports
-another**, and that — not "never share code" — is what the duplication table is
-about: something two integrations both need may move into the core when it is
-genuinely a telemetry concern, and is otherwise kept twice with a row in that
-table saying so.
+**There are no cycles and there must not be one.** An integration lists the core
+as a `workspace:^` devDependency and imports it by its published name; there is
+no tsconfig `paths` to it and no relative import into it. **One integration never
+imports another**, and that — not "never share code" — is what the duplication
+table is about: something two integrations both need may move into the core when
+it is genuinely a telemetry concern, and is otherwise kept twice with a row in
+that table saying so.
 
-**The core is a `dependencies` of each integration, not a peer, and that is
-deliberate.** A required peer would be the stricter guarantee — one copy, and
-therefore one `AsyncLocalStorage` — but `verify:artifacts` refuses a required
-peer on a package that is on no registry, which is exactly where
-`@softistx/telemetry` was before its first release (it is on npmjs now). `workspace:^` publishes as
-`^0.1.0`, so a consumer on any overlapping range resolves to one copy anyway.
-The residual risk is real and worth knowing: a consumer who pins
-`@softistx/telemetry` to a range that stops overlapping gets **two** copies, two
-storages, and `currentSpan()` answering `undefined` inside a span — with no
-error message, because nothing is wrong at the type level. The core is on npmjs now, so a required peer is allowed and is the better
-answer; moving to it is a follow-up, softistx/telemetry#57, not decided here.
+**The core is a required peer of each integration, not a dependency**
+(softistx/telemetry#57): one copy, and therefore one `AsyncLocalStorage`. Two
+copies make `currentSpan()` answer `undefined` inside a span, with no error. The
+range is open within 0.x (`>=0.5.1 <1.0.0`), so a core minor does not force a
+release of every integration; `scripts/core-peer.spec.ts` holds it. Raise the
+floor when an integration needs a newer core, and give that integration a
+changeset. A breaking change of the core's contract closes the range. The
+changesets option `onlyUpdatePeerDependentsWhenOutOfRange` keeps an in-range
+core release from bumping every integration to a major.
 
 - **The core's `dependencies` is empty and stays empty**, and so is its
   `devDependencies` apart from `@types/bun`. [Standard
@@ -379,15 +377,28 @@ opens it and publishes nothing). Merging that PR and tagging publishes to npmjs.
   to create and approve pull requests*. The organisation setting does not
   propagate. To check it:
   `gh api /repos/softistx/telemetry/actions/permissions/workflow`.
-- **Siblings are depended on by `workspace:^`, never `workspace:*`**, which
-  publishes as an exact version and gives a consumer two copies of the core —
-  and two copies means two `AsyncLocalStorage` instances, so the second one's
-  spans have no parent.
+- **The core is never a `dependencies` entry of an integration**: a required
+  peer with an open 0.x range, plus a `workspace:^` devDependency (see
+  "Layering"). Two copies of the core mean two `AsyncLocalStorage` instances, so
+  the second one's spans have no parent.
 - **`typescript` is an optional peer, `^6.0.3 || ^7.0.0`, in every package**, as in nxgt-data (nxgt-core and nxgt-http follow);
   do not change it in one package alone.
 - **Every package is public on npmjs** (`publishConfig` `{ registry: "https://registry.npmjs.org", access: "public" }`, checked by `verify:artifacts`). Never `private: true`, which would stop it publishing.
 - **Every package is MIT**, with `LICENSE` in its `files` and a copy of the root
   `LICENSE` in its directory. A new package copies it.
+
+## Docs and the Claude Code plugin
+
+Each package ships `docs/` (an index, and `troubleshooting.md` headed by the
+message a consumer sees). `plugins/telemetry/` is the thin Claude Code plugin
+(softistx/telemetry#39): the `use-telemetry` skill, its generated
+`references/packages.md` and the `telemetry-upgrade-assistant` agent. It points
+at what the packages ship and never copies it, and has no `version`.
+softistx/plugins lists it through `git-subdir`.
+
+A change to a public surface updates the README, `docs/` and the skill in the
+same PR. A new package, export, peer or docs page: run `bun run plugin:index`
+(`scripts/plugin-index.spec.ts` fails on a stale index).
 
 ## Deliberate duplication: do not "clean this up"
 

@@ -9,6 +9,9 @@ span.
 bun add @softistx/telemetry @softistx/telemetry-mongo mongodb
 ```
 
+`@softistx/telemetry` is a required peer (`>=0.5.1 <1.0.0`): the application
+holds one copy of it, so one current span.
+
 The two are independent. Take the exporter if you already run Mongo and do not
 want a collector; take the instrumentation whatever you export to.
 
@@ -188,6 +191,10 @@ full of them is a trace nobody reads.
 - **`mongodb` is an optional peer (`>=7.0.0 <9`, driver 7 or 8), and the driver is imported lazily.** Nothing
   loads it until the `uri` form opens a pool, so this package installs in an
   application that has the exporter's sibling and no driver at all.
+
+## More
+
+Every error by its message: [troubleshooting](docs/troubleshooting.md). The index of pages: [docs](docs/README.md). Both ship in the package.
 
 ## License
 

@@ -8,6 +8,9 @@ makes a trace a trace.
 bun add @softistx/telemetry @softistx/telemetry-httpyz @softistx/httpyz
 ```
 
+`@softistx/telemetry` is a required peer (`>=0.5.1 <1.0.0`): the application
+holds one copy of it, so one current span.
+
 ```ts
 import { createHttpClient } from '@softistx/httpyz';
 import { tracing } from '@softistx/telemetry-httpyz';
@@ -113,6 +116,10 @@ into a failed call.
   the client span `ok` with the status the server sent. The caller saw a
   failure and the trace says the call was fine. `currentSpan()` — or the
   enclosing `scope.fail(…)` — is where to put it if you need it.
+
+## More
+
+Every error by its message: [troubleshooting](docs/troubleshooting.md). The index of pages: [docs](docs/README.md). Both ship in the package.
 
 ## License
 

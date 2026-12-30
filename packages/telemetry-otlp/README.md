@@ -8,6 +8,9 @@ OpenTelemetry SDK.
 bun add @softistx/telemetry @softistx/telemetry-otlp
 ```
 
+`@softistx/telemetry` is a required peer (`>=0.5.1 <1.0.0`): the application
+holds one copy of it, so one current span.
+
 ```ts
 import { createTelemetry } from '@softistx/telemetry';
 import { otlpExporter } from '@softistx/telemetry-otlp';
@@ -222,6 +225,10 @@ the specification.
   this. A collector that is down for longer than the retries costs those
   batches; `fileExporter` beside this one is what an estate that cannot afford
   that uses.
+
+## More
+
+Every error by its message: [troubleshooting](docs/troubleshooting.md). The index of pages: [docs](docs/README.md). Both ship in the package.
 
 ## License
 
