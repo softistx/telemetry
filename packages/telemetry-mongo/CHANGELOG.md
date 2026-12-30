@@ -1,5 +1,21 @@
 # @nxgt/telemetry-mongo
 
+## 0.4.0
+
+### Minor Changes
+
+- [#90](https://github.com/softistx/telemetry/pull/90) [`63c50f4`](https://github.com/softistx/telemetry/commit/63c50f4a415255452cc0da8752e5e222ec05ab67) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `@softistx/telemetry` is now a required peer (`>=0.5.1 <1.0.0`), no longer a
+  dependency, so an application holds one copy of the core and one
+  `AsyncLocalStorage`.
+  
+  **What to do:** install the core beside the integration, as the README shows
+  (`bun add @softistx/telemetry @softistx/telemetry-hono`). Bun, npm and pnpm
+  install a missing peer on their own; Yarn does not.
+
+### Patch Changes
+
+- [#90](https://github.com/softistx/telemetry/pull/90) [`63c50f4`](https://github.com/softistx/telemetry/commit/63c50f4a415255452cc0da8752e5e222ec05ab67) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Each package ships a `docs/` folder: an index and a troubleshooting page headed by the messages you see.
+
 ## 0.3.6
 
 ### Patch Changes

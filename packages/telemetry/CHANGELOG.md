@@ -1,5 +1,11 @@
 # @nxgt/telemetry
 
+## 0.5.2
+
+### Patch Changes
+
+- [#90](https://github.com/softistx/telemetry/pull/90) [`63c50f4`](https://github.com/softistx/telemetry/commit/63c50f4a415255452cc0da8752e5e222ec05ab67) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Each package ships a `docs/` folder: an index and a troubleshooting page headed by the messages you see.
+
 ## 0.5.1
 
 ### Patch Changes
