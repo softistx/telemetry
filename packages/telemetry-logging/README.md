@@ -8,6 +8,9 @@ directions — and never both at once on the same logger.
 bun add @softistx/telemetry @softistx/telemetry-logging winston
 ```
 
+`@softistx/telemetry` is a required peer (`>=0.5.1 <1.0.0`): the application
+holds one copy of it, so one current span.
+
 Most applications already log. This is for those: it connects the logger you
 have to the traces you are adding, without a rewrite and without running two
 pipes.
@@ -179,6 +182,10 @@ all apply to it unchanged.
 - **The exporter writes synchronously through `logger.log`.** Whether the line
   has reached a file or a socket when `export` returns is winston's business,
   not this library's — `telemetry.close()` drains the pipeline, not winston.
+
+## More
+
+Every error by its message: [troubleshooting](docs/troubleshooting.md). The index of pages: [docs](docs/README.md). Both ship in the package.
 
 ## License
 

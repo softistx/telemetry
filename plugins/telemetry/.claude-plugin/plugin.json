@@ -1,0 +1,8 @@
+{
+	"name": "telemetry",
+	"displayName": "telemetry",
+	"description": "For applications that use @softistx/telemetry and its integrations (hono, httpyz, logging, mongo, otlp): a skill that picks the package by need, states the invariants and points at the README and docs each package ships. An agent upgrades an app between two versions from the CHANGELOG.",
+	"author": {
+		"name": "softistx"
+	}
+}

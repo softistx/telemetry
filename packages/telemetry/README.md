@@ -1000,6 +1000,10 @@ somebody wrote it.
   so pass the span explicitly there. A bundler that refuses to resolve the
   builtin at all cannot load this package — alias it to an empty module.
 
+## More
+
+Every error by its message: [troubleshooting](docs/troubleshooting.md). The index of pages: [docs](docs/README.md). Both ship in the package.
+
 ## License
 
 [MIT](LICENSE)

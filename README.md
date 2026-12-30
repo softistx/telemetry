@@ -112,14 +112,14 @@ step-by-step walk from `createTelemetry` to `close`, with a recipe for tests.
             spans       spans     driver spans     bridge
 ```
 
-`@softistx/telemetry` depends on nothing. Every integration depends on the core by
-`workspace:^` and on its own host — `hono`, `@softistx/httpyz`, `mongodb`,
+`@softistx/telemetry` depends on nothing. Every integration asks for the core as a
+**required** peer (`>=0.5.1 <1.0.0`), so there is one copy of it, and on its own host — `hono`, `@softistx/httpyz`, `mongodb`,
 `winston` — as an **optional** peer, so installing one never drags in a library
 you do not use.
 
 ## Development
 
-Bun 1.4.5.
+Bun 1.5.0.
 
 ```sh
 bun install
@@ -134,6 +134,11 @@ A change under `packages/` needs a changeset (`bun changeset`). Merging to
 `develop` opens a "Version packages" PR; merging it and tagging publishes
 every package to npmjs, through `publish.yml` (`bun run changeset:publish`).
 [AGENTS.md](AGENTS.md) explains why each of these steps exists.
+
+## Claude Code
+
+`plugins/telemetry` is a thin plugin (a skill and an upgrade agent), listed in the
+softistx/plugins marketplace.
 
 ## License
 
