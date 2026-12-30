@@ -132,7 +132,8 @@ describe('E409 previously staged', () => {
 });
 
 describe('403 previously published', () => {
-	const refused = '403 Forbidden: https://registry.npmjs.org/@softistx%2fa\n\n - ';
+	const refused =
+		'403 Forbidden: https://registry.npmjs.org/@softistx%2fa\n\n - ';
 
 	test('is skipped, not failed', () => {
 		expect(

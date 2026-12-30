@@ -16,10 +16,10 @@ const AT = Date.UTC(2026, 8, 15, 10, 4, 22, 318);
 
 function lines(signals: (LogRecord | SpanRecord)[], stackTraces = true) {
 	const written: string[] = [];
-	void consoleExporter({ write: (line) => written.push(line), stackTraces }).export(
-		RESOURCE,
-		signals,
-	);
+	void consoleExporter({
+		write: (line) => written.push(line),
+		stackTraces,
+	}).export(RESOURCE, signals);
 	return written;
 }
 
