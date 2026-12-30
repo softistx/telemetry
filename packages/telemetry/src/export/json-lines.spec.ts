@@ -39,7 +39,7 @@ const span: SpanRecord = {
 
 function lines(batch: readonly Signal[]): string[] {
 	const written: string[] = [];
-	jsonLinesExporter({ write: (line) => written.push(line) }).export(
+	void jsonLinesExporter({ write: (line) => written.push(line) }).export(
 		RESOURCE,
 		batch,
 	);

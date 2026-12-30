@@ -30,14 +30,17 @@ export function publishFlags(registry: Registry, dryRun = false): string[] {
 }
 
 /**
- * npm answers E409 "Cannot publish over previously staged version" when the
- * version was just published and is not visible yet (several tag runs of one
- * commit): it is on its way, not a failure.
+ * npm refuses a version it already has: E409 "Cannot publish over previously
+ * staged version" while it is not visible yet (several tag runs of one commit),
+ * or 403 "You cannot publish over the previously published versions". Neither
+ * is a failure. A 403 for a missing right says neither and stays one.
  */
 export function isAlreadyPublishedError(output: string): boolean {
 	return (
-		/E409|409 Conflict/i.test(output) &&
-		/previously staged version|cannot publish over/i.test(output)
+		/E409|409 Conflict|E403|403 Forbidden/i.test(output) &&
+		/previously staged version|cannot publish over|previously published/i.test(
+			output,
+		)
 	);
 }
 

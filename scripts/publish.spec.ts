@@ -131,6 +131,27 @@ describe('E409 previously staged', () => {
 	});
 });
 
+describe('403 previously published', () => {
+	const refused =
+		'403 Forbidden: https://registry.npmjs.org/@softistx%2fa\n\n - ';
+
+	test('is skipped, not failed', () => {
+		expect(
+			isAlreadyPublishedError(
+				`${refused}You cannot publish over the previously published versions: 1.0.0.`,
+			),
+		).toBe(true);
+	});
+
+	test('stays a failure when the right to publish is missing', () => {
+		expect(
+			isAlreadyPublishedError(
+				`${refused}You do not have permission to publish "@softistx/a". Are you logged in as the correct user?`,
+			),
+		).toBe(false);
+	});
+});
+
 describe('publishPackage', () => {
 	const pkg = { name: '@softistx/a', version: '1.0.0', dir: '/x' } as Pkg;
 	const run = (

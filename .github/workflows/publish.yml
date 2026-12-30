@@ -8,7 +8,7 @@ name: Publish
 # package whose version is not on npm yet. CI never tags. Several tags of one
 # commit share the sha concurrency group, so the commit publishes once.
 # scripts/publish.ts skips versions already on npm and treats an E409
-# "previously staged" as published.
+# "previously staged" or a 403 "previously published" as published.
 on:
   push:
     tags: ["v*", "**@*"]

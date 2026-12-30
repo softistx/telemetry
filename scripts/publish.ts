@@ -20,8 +20,8 @@
  * One registry: every package is public on npmjs (`publishConfig` is
  * `{ registry: "https://registry.npmjs.org", access: "public" }`) and goes
  * there with `$NPM_TOKEN`, from `publish.yml` only. A version already on npm is
- * skipped, and an E409 "previously staged" counts as published, so a re-run
- * after a partial failure finishes the rest.
+ * skipped, and an E409 "previously staged" or a 403 "previously published"
+ * counts as published, so a re-run after a partial failure finishes the rest.
  *
  * Credentials never touch `~/.npmrc`: each publish gets a throwaway bunfig in
  * a private temp directory, removed straight after.
