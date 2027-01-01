@@ -4,7 +4,7 @@ import type { Attributes } from '@softistx/telemetry';
  * The semantic conventions a **client** span carries.
  *
  * `-hono` sets four names that look the same. The duplication is deliberate and
- * recorded in `AGENTS.md`: a shared helper would make each package depend on
+ * recorded in `docs/agents/duplication.md`: a shared helper would make each package depend on
  * the other's host, and the two disagree about the thing that matters most —
  * which statuses are failures.
  */

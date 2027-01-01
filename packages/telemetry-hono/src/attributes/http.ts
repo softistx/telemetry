@@ -6,7 +6,7 @@ import type { Attributes } from '@softistx/telemetry';
  * attribute is still there and the dashboard is still empty.
  *
  * `-httpyz` sets four of the same names on the client side. That duplication is
- * deliberate and recorded in `AGENTS.md`: a shared helper would make each
+ * deliberate and recorded in `docs/agents/duplication.md`: a shared helper would make each
  * package depend on the other's host.
  */
 export const HTTP_METHOD = 'http.request.method';
